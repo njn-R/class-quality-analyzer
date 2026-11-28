@@ -29,3 +29,8 @@ outputs/
 !.env.example
 .streamlit/secrets.toml
 *.log
+
+# Not needed at runtime: keep the build context and the image honest.
+tests/
+analysis/
+requirements-dev.txt
