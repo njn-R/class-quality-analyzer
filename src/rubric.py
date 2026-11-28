@@ -26,8 +26,8 @@ backdrop, lighting and screen-share health.
 
 from __future__ import annotations
 
+from collections.abc import Mapping, Sequence
 from dataclasses import dataclass
-from typing import Mapping, Sequence
 
 from src.models import Dimension, DimensionScore, FeatureSet
 
@@ -383,6 +383,18 @@ def grade(features: FeatureSet) -> Grade:
         score_floor=floor[0] if floor else None,
         floor_reason=floor[1] if floor else None,
     )
+
+
+def unassessed(features: FeatureSet) -> set[Dimension]:
+    """Dimensions this input cannot speak to.
+
+    Technical Readiness with no media is not a failure and not a pass — it is
+    absent. The UI shows it as "not assessed" and the summary skips it, so
+    nobody reads a neutral 50 as a verdict about the classroom.
+    """
+    if features.video is None and features.audio is None:
+        return {Dimension.TECHNICAL}
+    return set()
 
 
 def aggregate(dimensions: list[DimensionScore]) -> float:

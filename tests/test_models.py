@@ -23,7 +23,6 @@ from src.models import (
 )
 from src.rubric import DIMENSION_WEIGHTS, aggregate, dimensions_from_scores
 
-
 # ── fixtures ────────────────────────────────────────────────────────────────
 
 

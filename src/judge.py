@@ -17,48 +17,281 @@ Two failure modes are designed against explicitly:
    `src.models.Report`), so a model that wants to say 92 about a 61-point class
    cannot represent the thought.
 
-Note the model actually in use, verified against the catalogue: `deepseek-v4.1-flash`,
+Model actually in use, verified against the catalogue: `deepseek-v4.1-flash`,
 1M context / 384k output, $0.15/$0.60 per M tokens with cache reads at $0.003.
 A typical run costs about $0.0015 (PLAN.md §7).
 """
 
 from __future__ import annotations
 
+import json
+import uuid
 from typing import Any
 
+from src.config import Settings
 from src.models import (
-    DimensionScore,
     Evidence,
     FeatureSet,
     JudgeOutput,
     Observation,
+    SpeakerTurn,
 )
+from src.rubric import Grade
 
 #: Bump whenever the evidence pack or prompt changes, so a stored report says
 #: which version of the contract produced it.
 EVIDENCE_PACK_VERSION = "1"
 
+#: Hard cap on excerpts. The judge does not need 89 minutes of transcript, and at
+#: $0.15/M input tokens it does not get it.
+MAX_EXCERPTS = 12
+EXCERPT_CHARS = 240
 
-def build_evidence_pack(features: FeatureSet, dimensions: list[DimensionScore]) -> dict[str, Any]:
+
+def build_evidence_pack(
+    features: FeatureSet,
+    grade_result: Grade,
+    turns: list[SpeakerTurn] | None = None,
+) -> dict[str, Any]:
     """Assemble the compact JSON the judge sees: measured values + excerpts.
 
-    Deliberately small. The model does not need 89 minutes of transcript, and at
-    $0.15/M input tokens it does not get it — it gets the numbers most likely to
-    be cited, plus a handful of timestamped turns chosen to represent the
-    beginning, the middle and the end of the lesson. Phase 5.
+    Only signals the rubric actually used are included, so the model cannot cite a
+    number that had no bearing on the score.
     """
-    raise NotImplementedError("evidence pack assembly lands in Phase 5.")
+    speech = features.speech
+    pack: dict[str, Any] = {
+        "recording": {
+            "id": features.recording_id,
+            "duration_min": round(features.duration_min, 1),
+            "analysed_window_min": round(features.window_min or features.duration_min, 1),
+            "transcript_confidence": features.quality.transcript_confidence.value,
+            "has_video": features.video is not None,
+        },
+        "computed": {
+            "score": grade_result.final_score,
+            "band": grade_result.band.value,
+            "dimensions": [
+                {
+                    "dimension": item.dimension.value,
+                    "score": item.score,
+                    "weight": item.weight,
+                    "signals_used": item.signals_used,
+                }
+                for item in grade_result.dimensions
+            ],
+        },
+        "speech": {
+            "student_talk_ratio": speech.student_talk_ratio,
+            "teacher_talk_ratio": speech.teacher_talk_ratio,
+            "cues_per_min": speech.cues_per_min,
+            "substantive_turns": speech.substantive_turns,
+            "substantive_ratio": speech.substantive_ratio,
+            "dead_air_ratio": speech.dead_air_ratio,
+            "wait_time_1_s": speech.wait_time_1_s,
+            "wait_time_2_s": speech.wait_time_2_s,
+            "questions_total": speech.questions_total,
+            "open_questions": speech.open_questions,
+            "teacher_wpm": speech.teacher_wpm,
+            "filler_rate_per_100w": speech.filler_rate_per_100w,
+            "specific_praise": speech.specific_praise,
+            "students_addressed": speech.distinct_students_addressed,
+        },
+    }
+
+    if features.video is not None:
+        pack["video"] = {
+            "activity_rate": features.video.activity_rate,
+            "mean_luma": features.video.mean_luma,
+            "dark_ratio": features.video.dark_ratio,
+            "longest_freeze_s": features.video.longest_freeze_s,
+            "backdrop_match_ratio": features.video.backdrop_match_ratio,
+        }
+    if features.audio is not None:
+        pack["audio"] = {
+            "snr_db": features.audio.snr_db,
+            "clipping_ratio": features.audio.clipping_ratio,
+            "dropout_ratio": features.audio.dropout_ratio,
+        }
+    if grade_result.cap_reason or grade_result.floor_reason:
+        pack["constraints"] = {
+            "cap": grade_result.score_cap,
+            "cap_reason": grade_result.cap_reason,
+            "floor": grade_result.score_floor,
+            "floor_reason": grade_result.floor_reason,
+        }
+    if turns:
+        pack["excerpts"] = select_excerpts(
+            turns, duration_min=features.window_min or features.duration_min
+        )
+
+    return pack
 
 
-def call_judge(pack: dict[str, Any], *, api_key: str, base_url: str, model: str) -> str:
-    """One OpenAI-compatible chat completion, JSON mode, returning raw text.
+def select_excerpts(
+    turns: list[SpeakerTurn],
+    *,
+    duration_min: float,
+    limit: int = MAX_EXCERPTS,
+) -> list[dict[str, Any]]:
+    """Pick the moments a judgement can actually be grounded in.
 
-    Sends `x-opencode-session` and a custom `User-Agent`, which OpenCode uses for
-    routing and for prompt-cache stickiness. Reasoning effort is set explicitly
-    rather than defaulted, because the 2x weekday multiplier (01:00-04:00 and
-    06:00-10:00 UTC) makes an expensive default expensive twice over. Phase 5.
+    Opening minutes (how the class starts), the longest student contributions
+    (whether anyone reasons aloud), the questions with the longest silences after
+    them (whether answers are given room), and the closing minutes (whether the
+    lesson lands). Deliberately biased — a uniform sample of a 45-minute class is
+    mostly "okay".
     """
-    raise NotImplementedError("judge call lands in Phase 5.")
+    if not turns:
+        return []
+
+    ordered = sorted(turns, key=lambda t: t.start_s)
+    picks: dict[int, SpeakerTurn] = {}
+
+    opening_cut = min(300.0, duration_min * 60.0)
+    for turn in ordered:
+        if turn.start_s <= opening_cut:
+            picks.setdefault(turn.index, turn)
+    # Thin the opening down to every ~40 seconds so it cannot eat the budget.
+    opening = [t for t in picks.values()]
+    keep_every = max(1, len(opening) // 4)
+    picks = {t.index: t for t in opening[::keep_every][:4]}
+
+    students = [t for t in ordered if t.role == "student"]
+    for turn in sorted(students, key=lambda t: t.duration_s, reverse=True)[:3]:
+        picks[turn.index] = turn
+
+    for index, turn in enumerate(ordered):
+        if turn.role != "teacher" or "?" not in turn.text:
+            continue
+        following = ordered[index + 1] if index + 1 < len(ordered) else None
+        if following is None:
+            continue
+        silence = following.start_s - turn.end_s
+        if silence >= 3.0:
+            picks.setdefault(turn.index, turn)
+            picks.setdefault(following.index, following)
+
+    closing_cut = max(0.0, duration_min * 60.0 - 180.0)
+    for turn in ordered:
+        if turn.start_s >= closing_cut:
+            picks[turn.index] = turn
+
+    chosen = sorted(picks.values(), key=lambda t: t.start_s)[-limit:]
+    return [
+        {
+            "t": round(turn.start_s, 1),
+            "role": turn.role,
+            "speaker": turn.speaker[:32],
+            "text": turn.text[:EXCERPT_CHARS],
+        }
+        for turn in chosen
+    ]
+
+
+def system_prompt() -> str:
+    """The prompt itself lives in `prompts/judge_v1.md`, loaded here so the two
+    cannot drift."""
+    return (
+        "You are assessing a recorded online class for 8x8. The class is for children "
+        "and is taught by a single teacher over video; the subject is usually chess.\n\n"
+        "You are given MEASURED FEATURES, computed deterministically from the recording, "
+        "and TIMESTAMPED TRANSCRIPT EXCERPTS. The features are true. Do not estimate, "
+        "recalculate or contradict them. If a value is absent it was not measurable.\n\n"
+        "Rules:\n"
+        "1. Every observation must cite evidence: either a metric (exact feature name and "
+        "value from the pack) or a verbatim quote from an excerpt with its timestamp "
+        "in seconds. There is no third kind. Omit what you cannot ground.\n"
+        "2. score_adjustment is an integer in -10..+10: your disagreement with the "
+        "computed score. If non-zero, adjustment_reason must name a concrete "
+        "transcript-level cause the features cannot see.\n"
+        "3. Prefer four sharp observations to eight vague ones. Name the moment.\n"
+        "4. If transcript_confidence is low, state what cannot be concluded.\n"
+        "5. Be specific about strengths, not only weaknesses.\n"
+        "6. Do not infer identity, age, gender, ethnicity, disability or emotional state, "
+        "and do not comment on individual children by name. Describe patterns in the class.\n"
+        "7. Return JSON only, matching the required schema. For metric evidence use the "
+        "field names exactly as they appear under speech/video/audio in the pack, "
+        "prefixed with the section (for example speech.cues_per_min).\n"
+    )
+
+
+def response_schema() -> dict[str, Any]:
+    """JSON schema handed to the API, generated from the same model we validate with."""
+    return JudgeOutput.model_json_schema()
+
+
+def call_judge(
+    pack: dict[str, Any],
+    *,
+    settings: Settings,
+    client: Any | None = None,
+    timeout_s: float = 90.0,
+) -> str:
+    """One OpenAI-compatible chat completion in JSON mode, returning raw text.
+
+    `x-opencode-session` and a custom `User-Agent` are sent because OpenCode uses
+    them for routing and for prompt-cache stickiness — a warm prompt is ~50x
+    cheaper to re-read than to re-send.
+    """
+    if client is None:
+        if not settings.opencode_api_key:
+            raise RuntimeError("OPENCODE_API_KEY is not set")
+        from openai import OpenAI
+
+        client = OpenAI(
+            base_url=settings.llm_base_url,
+            api_key=settings.opencode_api_key,
+            timeout=timeout_s,
+            default_headers={
+                "User-Agent": "class-quality-analyzer/1.0",
+                "x-opencode-session": str(uuid.uuid4()),
+            },
+        )
+
+    response = client.chat.completions.create(
+        model=settings.llm_model,
+        temperature=0.2,
+        response_format={"type": "json_object"},
+        messages=[
+            {"role": "system", "content": system_prompt()},
+            {
+                "role": "user",
+                "content": json.dumps(pack, ensure_ascii=False),
+            },
+        ],
+        extra_body={"reasoning_effort": settings.llm_reasoning_effort},
+    )
+    return response.choices[0].message.content or "{}"
+
+
+def judge(
+    features: FeatureSet,
+    grade_result: Grade,
+    *,
+    settings: Settings,
+    turns: list[SpeakerTurn] | None = None,
+    client: Any | None = None,
+) -> tuple[JudgeOutput | None, list[str]]:
+    """Run the judge, or return ``None`` if it is unavailable.
+
+    Returns the validated output plus the titles of observations that were
+    dropped for lacking evidence. A failed call is not an error the user sees: the
+    report falls back to measured scores and says so.
+    """
+    pack = build_evidence_pack(features, grade_result, turns)
+
+    last_error: Exception | None = None
+    for attempt in range(2):
+        try:
+            raw_text = call_judge(pack, settings=settings, client=client)
+            payload = json.loads(raw_text)
+            return parse_output(payload)
+        except Exception as exc:  # noqa: BLE001 - one retry, then fall back
+            last_error = exc
+            if attempt == 0:
+                continue
+
+    return None, [f"judge unavailable: {type(last_error).__name__}: {last_error}"[:200]]
 
 
 def parse_output(raw: dict[str, Any]) -> tuple[JudgeOutput, list[str]]:
@@ -115,11 +348,13 @@ def limitations_for(features: FeatureSet) -> list[str]:
             "Transcript quality is low for this recording, so statements about "
             "talk balance and pauses are unreliable."
         )
+    for gate in features.quality.gates:
+        notes.append(f"Input gate fired: {gate}.")
     if features.video is None:
         notes.append(
             "No usable video track was analysed; technical findings cover audio only."
         )
-    if features.video is not None:
+    else:
         notes.append(
             "Visual analysis samples keyframes only, so events shorter than the "
             "keyframe interval are not measured."

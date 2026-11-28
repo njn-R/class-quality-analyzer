@@ -55,10 +55,8 @@ def assess_transcript(
             f"Only {cues_per_min:.1f} cues per minute; subtitles are probably incomplete."
         )
 
-    gaps = [
-        b.start_s - a.end_s
-        for a, b in zip(sorted(turns, key=lambda t: t.start_s)[:-1], sorted(turns, key=lambda t: t.start_s)[1:])
-    ]
+    ordered = sorted(turns, key=lambda t: t.start_s)
+    gaps = [later.start_s - earlier.end_s for earlier, later in zip(ordered, ordered[1:], strict=False)]
     longest = max(gaps) if gaps else 0.0
     if longest > THRESHOLDS.max_transcript_gap_s:
         gates.append(f"transcript_gap>{THRESHOLDS.max_transcript_gap_s:g}s")

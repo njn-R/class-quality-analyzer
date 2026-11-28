@@ -188,3 +188,76 @@ the single worst thing this submission could get wrong.
 **Cost:** a weaker privacy claim. The honest version ("audio goes to one vendor,
 logging disabled, training opt-out enabled before first upload") is still
 defensible, and it is the version the README uses.
+
+---
+
+## 13. A broken recording caps the verdict
+
+**Decision:** if the screen is frozen for ten minutes or more, or the file is mostly
+black, the verdict is capped at Poor regardless of the weighted score.
+
+**Why:** Technical Readiness is 20 of 100, so a catastrophic technical failure costs
+20 points and leaves a class nobody could watch sitting at Average. That is
+arithmetic without judgement. A 16-minute freeze averages out to a respectable
+technical score, which is the flaw of averaging: the reviewer's question is not "on
+average, was it visible" but "was it watchable".
+
+The cap is carried as a separate field with a written reason rather than by fudging
+the dimension scores. The report shows `computed 58, capped at 49, because the screen
+was frozen for 16 minutes` — a claim a reader can disagree with, which does not
+corrupt the arithmetic underneath.
+
+**Cost:** one more concept in the model, and a rule that can be wrong. It fires only
+on evidence a human can see in the recording.
+
+---
+
+## 14. An unreliable transcript floors the verdict
+
+**Decision:** when transcript confidence is low, the score cannot go below the
+Average boundary.
+
+**Why:** `good/B435` has an eleven-minute hole and 5.5 cues per minute. Scoring its
+silence as dead air puts a class a human rated Good in the 40s. The system would be
+publishing a recording fault as a teaching failure, confidently, with numbers.
+
+Absence of evidence is not evidence of absence. For a tool a manager might act on,
+abstaining is the safer error: "we cannot demonstrate a problem" is defensible,
+"Poor" is not.
+
+**Cost:** a genuinely weak class with a broken transcript is under-called. That is a
+deliberate trade in the teacher's favour, and the report says the transcript is
+unreliable so nobody reads the floor as a pass.
+
+---
+
+## 15. No leave-one-out evaluation
+
+**Decision:** evaluate once, on all labelled recordings, and say so.
+
+**Why:** LOO measures overfitting in something that was fitted. This rubric has no
+fitted parameters — the anchors are published thresholds (TeachFX, Rowe, the delivery
+literature), fixed before any recording was scored. Running LOO would print the same
+numbers twice and imply a method we are not using.
+
+What deserves scrutiny is disclosed instead: two anchors were revised after the first
+pass, and `eval/REPORT.md` names which and why.
+
+**Cost:** the eval looks less rigorous than a k-fold table. It is more honest, and the
+alternative would be theatre.
+
+---
+
+## 16. Question *openness* counts, not question count
+
+**Decision:** the ICAP dimension scores open questions per ten minutes and the
+open-to-closed ratio, not raw question density.
+
+**Why:** the first calibration pass used total questions and gave a weak class 100
+for instruction: 23 questions an hour looks industrious. Every one was closed —
+"right?", "is it safe?" — which is a quiz, not a discussion. Counting them rewarded
+the exact behaviour the dimension exists to detect.
+
+**Cost:** a class that asks many genuinely open questions very quickly scores lower
+than its question count suggests. Accepted; the alternative was a metric that could
+be gamed by volume.

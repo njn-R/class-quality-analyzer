@@ -50,7 +50,7 @@ class Settings:
     max_upload_mb: int = 600
 
     @classmethod
-    def from_env(cls) -> "Settings":
+    def from_env(cls) -> Settings:
         return cls(
             asr_enabled=_flag(os.getenv("ASR_ENABLED")),
             elevenlabs_api_key=os.getenv("ELEVENLABS_API_KEY") or None,

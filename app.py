@@ -1,22 +1,28 @@
 """Streamlit entry point.
 
-Phase 1: this renders the rubric, the pipeline status and the privacy posture, and
-validates an uploaded file. No extraction runs yet, and the page says so rather
-than showing a spinner over a stub.
+Render only — no business logic. The pipeline lives in `src.service`, the
+background execution in `src.jobs`, the scoring in `src.rubric`, the wording in
+`src.judge`. This file decides what to show and in what order.
 
-UI rule for later phases: this file holds no business logic. It calls into `src/`
-and renders what comes back.
+The UI teaches as it reports: every number is shown next to the signal that
+produced it, and every claim carries either a measurement or a timestamp. That is
+the product's argument, so the interface has to make it visible rather than ask
+to be trusted.
 """
 
 from __future__ import annotations
+
+import time
+from pathlib import Path
 
 import streamlit as st
 
 from src import __version__
 from src.config import Settings
-from src.ingest import guard_upload
-from src.models import Band, Dimension
-from src.rubric import DIMENSION_WEIGHTS
+from src.jobs import JobStore
+from src.models import Band, Dimension, Evidence, Observation, Report
+from src.rubric import DIMENSION_WEIGHTS, unassessed
+from src.service import Analysis, analyse
 
 st.set_page_config(
     page_title="Class Quality Analyser",
@@ -24,155 +30,371 @@ st.set_page_config(
     layout="wide",
 )
 
+BAND_COLOUR = {
+    Band.EXCELLENT: "#0E7C66",
+    Band.GOOD: "#2E6F5E",
+    Band.AVERAGE: "#B54708",
+    Band.POOR: "#B42318",
+}
+
 
 @st.cache_resource
 def settings() -> Settings:
-    """Read config once per process.
-
-    On Render the environment is injected at boot, so re-reading per request
-    would only add failure modes. Key values are never rendered.
-    """
+    """Read config once per process. Key values are never rendered."""
     try:
         from dotenv import load_dotenv
 
         load_dotenv(override=False)
-    except ImportError:  # dotenv is a convenience, not a dependency at runtime
+    except ImportError:
         pass
     return Settings.from_env()
 
 
-def render_sidebar(cfg: Settings) -> None:
+@st.cache_resource
+def jobs() -> JobStore:
+    return JobStore()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Sidebar
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def render_sidebar(cfg: Settings) -> tuple[float, bool]:
     with st.sidebar:
         st.subheader("Configuration")
-        st.write(f"Version `{__version__}`")
 
         if cfg.asr_available:
-            st.warning("ASR enabled — audio may be sent to ElevenLabs.")
+            st.warning("Speech-to-text is ON — audio may leave this machine.")
         else:
-            st.success("ASR off — audio never leaves this machine.")
+            st.success("Audio never leaves this machine.")
 
         if cfg.llm_configured:
-            st.success(f"Judge model: `{cfg.llm_model}`")
+            st.success(f"Judge: `{cfg.llm_model}`")
         else:
-            st.info("No judge key set — reports fall back to measured scores only.")
+            st.info("No judge key: reports use measured scores only.")
 
-        st.caption(f"Analysis window: first {cfg.sample_minutes} min")
-
-
-def render_rubric() -> None:
-    st.subheader("How a class is scored")
-    st.caption(
-        "Five weighted dimensions. The score is computed locally from measured "
-        "signals; the language model only writes the explanation."
-    )
-
-    rows = [
-        {
-            "Dimension": d.title,
-            "Weight": f"{DIMENSION_WEIGHTS[d]:.0f}",
-        }
-        for d in Dimension
-    ]
-    rows.sort(key=lambda r: -float(r["Weight"]))
-    st.dataframe(rows, hide_index=True, width="stretch")
-
-    st.caption(
-        "Bands: "
-        + " · ".join(
-            f"**{band.label}** {_lower_bound(band):.0f}+ — {band.action.description}"
-            for band in (Band.EXCELLENT, Band.GOOD, Band.AVERAGE, Band.POOR)
+        st.divider()
+        window = st.select_slider(
+            "Analyse the first",
+            options=[15, 20, 30, 45, 0],
+            value=cfg.sample_minutes,
+            format_func=lambda value: "whole file" if value == 0 else f"{value} min",
+            help=(
+                "The opening minutes hold the intro, rapport building and first "
+                "exercises. A shorter window is faster and cheaper."
+            ),
         )
-    )
-
-
-def _lower_bound(band: Band) -> float:
-    return {Band.EXCELLENT: 80.0, Band.GOOD: 65.0, Band.AVERAGE: 50.0, Band.POOR: 0.0}[band]
-
-
-def render_upload(cfg: Settings) -> None:
-    st.subheader("Analyse a recording")
-
-    uploaded = st.file_uploader(
-        "Transcript (.vtt / .srt) or recording",
-        type=["vtt", "srt", "mp4", "mkv", "mov", "webm", "avi", "m4a", "mp3", "wav"],
-        help=(
-            f"Up to {cfg.max_upload_mb} MB. A transcript is the fast path: it needs no "
-            "audio decoding and sends nothing anywhere."
-        ),
-    )
-
-    if uploaded is None:
-        st.info(
-            "Start with a `.vtt`. Every recording in the sample corpus ships one, so "
-            "diarisation is already solved — no ASR credits, no audio leaving the machine."
+        with_video = st.toggle(
+            "Analyse video",
+            value=True,
+            help="Keyframes only — a full decode is hours on a 0.1-CPU instance.",
         )
-        return
 
-    try:
-        guard_upload(uploaded.name, uploaded.size, max_upload_mb=cfg.max_upload_mb)
-    except ValueError as exc:
-        st.error(str(exc))
-        return
+        st.divider()
+        st.caption(f"v{__version__} · free tier · {cfg.max_upload_mb} MB limit")
+        st.caption("Scores are measured locally; the model only writes the explanation.")
 
-    st.success(f"Accepted `{uploaded.name}` ({uploaded.size / 1024:.0f} KB).")
-    st.info(
-        "Parsing and feature extraction land in Phase 2 (see PLAN.md §1a). "
-        "The upload guard above is real: it is the same check the pipeline will use."
+    return float(window), with_video
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Result rendering
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def verdict_card(report: Report) -> None:
+    colour = BAND_COLOUR[report.band]
+    st.markdown(
+        f"""
+<div style="border-left:6px solid {colour};padding:14px 18px;border-radius:6px;
+            background:rgba(46,111,94,0.06);margin-bottom:6px">
+  <div style="font-size:0.78rem;letter-spacing:0.09em;text-transform:uppercase;
+              color:{colour};font-weight:700">{report.action.value}</div>
+  <div style="font-size:2.1rem;font-weight:700;line-height:1.15;color:{colour}">
+    {report.verdict} · {report.final_score:.0f}/100
+  </div>
+  <div style="color:#444;margin-top:2px">{report.action.description}
+    · confidence: {report.confidence.value}</div>
+</div>
+""",
+        unsafe_allow_html=True,
     )
 
 
-def render_roadmap() -> None:
-    st.subheader("Build status")
-    phases = [
-        ("1", "Plan, architecture, repo scaffold", "done"),
-        ("2", "Transcript parsing, quality gates, speech features", "next"),
-        ("3", "Deterministic rubric and band mapping", "planned"),
-        ("4", "Keyframe video analysis", "planned"),
-        ("5", "Constrained LLM judge with schema validation", "planned"),
-        ("6", "Full UI with evidence panel", "planned"),
-        ("7", "Eval, Render deploy, submission note", "planned"),
-    ]
-    st.dataframe(
-        [{"Phase": p, "Deliverable": d, "Status": s} for p, d, s in phases],
-        hide_index=True,
+def constraint_banners(report: Report) -> None:
+    if report.score_cap is not None:
+        st.error(f"**Capped at {report.score_cap:.0f}.** {report.cap_reason}")
+    if report.score_floor is not None:
+        st.warning(f"**Held at {report.score_floor:.0f}.** {report.floor_reason}")
+
+
+def dimension_bars(report: Report, skipped: set[Dimension] | None = None) -> None:
+    st.subheader("Dimensions")
+    skipped = skipped or set()
+    for item in sorted(report.dimensions, key=lambda d: d.score):
+        left, middle, right = st.columns([3, 5, 2])
+        left.markdown(f"**{item.dimension.title}**")
+        if item.dimension in skipped:
+            middle.caption("not assessed — no media analysed")
+            right.markdown("<div style='text-align:right'>—</div>", unsafe_allow_html=True)
+            continue
+        middle.progress(min(1.0, item.score / 100.0), text=None)
+        right.markdown(
+            f"<div style='text-align:right'>{item.score:.0f} / 100</div>",
+            unsafe_allow_html=True,
+        )
+
+    with st.expander("Weights and signals"):
+        st.dataframe(
+            [
+                {
+                    "Dimension": item.dimension.title,
+                    "Score": round(item.score),
+                    "Weight": f"{item.weight:.0f}",
+                    "Signals": ", ".join(item.signals_used) or "—",
+                }
+                for item in sorted(report.dimensions, key=lambda d: -d.weight)
+            ],
+            hide_index=True,
+            width="stretch",
+        )
+
+
+def evidence_line(evidence: Evidence) -> str:
+    if evidence.kind == "metric":
+        return f"`{evidence.metric}` = **{evidence.value:g}** — {evidence.text}"
+    stamp = "?:??"
+    if evidence.timestamp_s is not None:
+        total = int(evidence.timestamp_s)
+        stamp = f"{total // 60}:{total % 60:02d}"
+    return f"**{stamp}** — “{evidence.text}”"
+
+
+def observation_block(observation: Observation) -> None:
+    icon = {"strength": "▲", "weakness": "▼", "neutral": "•"}[observation.direction]
+    with st.container(border=True):
+        st.markdown(f"**{icon} {observation.title}**")
+        st.caption(observation.dimension.title)
+        st.write(observation.detail)
+        for evidence in observation.evidence:
+            st.markdown(evidence_line(evidence))
+
+
+def render_report(analysis: Analysis) -> None:
+    report = analysis.report
+    verdict_card(report)
+    constraint_banners(report)
+
+    left, right = st.columns([3, 2], gap="large")
+    with left:
+        st.subheader("What the evidence says")
+        if analysis.judge_error:
+            st.info(
+                "The language model was unavailable for this run, so the findings "
+                "below come from measured signals only."
+            )
+        if analysis.dropped:
+            st.caption(
+                f"{len(analysis.dropped)} claim(s) withheld for lacking a measurement "
+                "or a timestamp: " + ", ".join(analysis.dropped[:3])
+            )
+        for observation in report.observations:
+            observation_block(observation)
+
+    with right:
+        dimension_bars(report, unassessed(analysis.features))
+        if report.limitations:
+            st.subheader("What this could not see")
+            for line in report.limitations:
+                st.caption(f"• {line}")
+
+    with st.expander("Measured features"):
+        st.json(
+            {
+                "recording": analysis.features.recording_id,
+                "window_min": analysis.features.window_min,
+                "speech": analysis.features.speech.model_dump(mode="json"),
+                "video": analysis.features.video.model_dump(mode="json")
+                if analysis.features.video
+                else None,
+                "audio": analysis.features.audio.model_dump(mode="json")
+                if analysis.features.audio
+                else None,
+                "gates": analysis.features.quality.gates,
+            }
+        )
+
+    from src.report import render_markdown
+
+    st.download_button(
+        "Download report (Markdown)",
+        data=render_markdown(report).encode("utf-8"),
+        file_name=f"{Path(report.recording_id).stem or 'class'}-quality.md",
+        mime="text/markdown",
+    )
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Input + job polling
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def render_inputs(cfg: Settings) -> None:
+    st.subheader("Upload")
+
+    left, right = st.columns(2, gap="large")
+    with left:
+        transcript = st.file_uploader(
+            "Transcript (recommended)",
+            type=["vtt", "srt"],
+            help="Fast, free, and nothing leaves the machine. Every recording in the "
+            "sample corpus ships one.",
+        )
+    with right:
+        media = st.file_uploader(
+            "Recording (optional)",
+            type=["mp4", "mkv", "mov", "webm", "m4a", "mp3", "wav"],
+            help=f"Up to {cfg.max_upload_mb} MB. Adds screen-share and audio findings.",
+        )
+
+    start = st.button(
+        "Analyse",
+        type="primary",
+        disabled=transcript is None and media is None,
         width="stretch",
     )
 
+    if start:
+        if media is not None and transcript is None and not cfg.asr_available:
+            st.error(
+                "A recording without a transcript needs speech-to-text, which is "
+                "switched off by default. Upload the `.vtt` too."
+            )
+            return
 
-def render_privacy(cfg: Settings) -> None:
+        payload = (media or transcript).getvalue()
+        filename = (media or transcript).name
+        transcript_bytes = transcript.getvalue() if transcript else None
+        transcript_name = transcript.name if transcript else ""
+
+        window, with_video = st.session_state["_controls"]
+
+        st.session_state["job_id"] = jobs().submit(
+            filename,
+            lambda report: analyse(
+                filename,
+                payload,
+                settings=cfg,
+                transcript=transcript_bytes,
+                transcript_name=transcript_name,
+                window_min=window or None,
+                with_video=with_video,
+                progress=report,
+            ),
+        ).id
+        st.session_state.pop("analysis", None)
+
+
+def poll_job() -> None:
+    job_id = st.session_state.get("job_id")
+    if not job_id:
+        return
+
+    job = jobs().get(job_id)
+    if job is None:
+        st.session_state.pop("job_id", None)
+        return
+
+    if job.status == "running" or job.status == "queued":
+        with st.status(f"{job.stage}…", expanded=True) as status:
+            st.write(f"Working on `{job.label}` — {job.elapsed_s:.0f}s elapsed.")
+            st.caption(
+                "Analysis runs in the background so the page stays responsive. "
+                "A 45-minute recording takes roughly 20-40 seconds."
+            )
+            status.update(label=f"{job.stage}…")
+        time.sleep(0.6)
+        st.rerun()
+        return
+
+    if job.status == "failed":
+        st.error(f"Analysis failed: {job.error}")
+        st.session_state.pop("job_id", None)
+        return
+
+    if job.status == "done" and isinstance(job.result, Analysis):
+        st.session_state["analysis"] = job.result
+        st.session_state.pop("job_id", None)
+        st.rerun()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Empty state
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def render_rubric_overview() -> None:
+    st.subheader("How a class is scored")
+    st.caption(
+        "Five weighted dimensions, measured locally. The score comes from these "
+        "numbers; the language model only explains them."
+    )
+    st.dataframe(
+        [
+            {"Dimension": dimension.title, "Weight": f"{DIMENSION_WEIGHTS[dimension]:.0f}"}
+            for dimension in sorted(Dimension, key=lambda d: -DIMENSION_WEIGHTS[d])
+        ],
+        hide_index=True,
+        width="stretch",
+    )
+    st.caption(
+        " · ".join(
+            f"**{band.label}** {lower:.0f}+" for band, lower in (
+                (Band.EXCELLENT, 80), (Band.GOOD, 65), (Band.AVERAGE, 50), (Band.POOR, 0)
+            )
+        )
+    )
+
+
+def main() -> None:
+    cfg = settings()
+    window, with_video = render_sidebar(cfg)
+    st.session_state["_controls"] = (window, with_video)
+
+    st.title("Class Quality Analyser")
+    st.caption(
+        "Upload a class recording and its transcript. You get a band, five dimension "
+        "scores, and findings that each cite a measurement or a timestamp."
+    )
+
+    analysis: Analysis | None = st.session_state.get("analysis")
+    if analysis is not None:
+        if st.button("Analyse another recording"):
+            st.session_state.pop("analysis", None)
+            st.rerun()
+        render_report(analysis)
+        return
+
+    render_inputs(cfg)
+    poll_job()
+
+    st.divider()
+    render_rubric_overview()
+
     with st.expander("What leaves this machine"):
         st.markdown(
             f"""
 | Input | Where it goes | When |
 |---|---|---|
-| Video | Nowhere. Frames are decoded locally and discarded. | never |
-| Transcript | Parsed in memory, not persisted. | never |
+| Video | Nowhere — keyframes are decoded locally and discarded | never |
+| Transcript | Parsed in memory, not persisted | never |
 | Audio | ElevenLabs, audio only | only if `ASR_ENABLED=true` |
+| Numbers + excerpts | OpenCode Go → `{cfg.llm_model}` | to write the explanation |
 
-Transcript text and measured numbers are sent to the judge model
-(`{cfg.llm_model}`) to write the explanation. Uploads are stored on ephemeral
-disk, so they disappear when the service restarts.
+Uploads land on ephemeral disk, so a restart is the retention policy.
 """
         )
-
-
-def main() -> None:
-    cfg = settings()
-    render_sidebar(cfg)
-
-    st.title("Class Quality Analyser")
-    st.caption(
-        "Assesses an 8x8 online class recording as Poor, Average, Good or Excellent — "
-        "with every finding tied to a measurement or a timestamp."
-    )
-
-    left, right = st.columns([3, 2], gap="large")
-    with left:
-        render_upload(cfg)
-        render_rubric()
-    with right:
-        render_roadmap()
-        render_privacy(cfg)
 
 
 main()

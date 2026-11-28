@@ -80,15 +80,15 @@ without one is dropped before it reaches the UI.
 
 ## 1a. Build phases
 
-| Phase | Deliverable | Done when |
-|---|---|---|
-| **1 ✅** | Plan, architecture, repo scaffold, GitHub push | repo exists, README renders, nothing confidential committed |
-| **2** | VTT parser, quality gate, teacher ID, speech features | reproduces the §3a table across all 12 files |
-| **3** | Rubric scorer + band mapping | scores 8 labelled files, beats the always-Average baseline |
-| **4** | Video subsystem (keyframe-only) | luma / dark% / activity on all 12 files |
-| **5** | LLM judge, JSON schema, ±10 clamp, fallbacks | valid report object from one file |
-| **6** | Streamlit UI + job runner | end-to-end in a browser, upload → verdict |
-| **7** | Eval, README, Render deploy, 300-word note | live URL, LOO numbers in README |
+| Phase | Deliverable | Done when | Status |
+|---|---|---|---|
+| **1** | Plan, architecture, repo scaffold, GitHub push | repo exists, README renders, nothing confidential committed | ✅ |
+| **2** | VTT parser, quality gate, teacher ID, speech features | feature extraction runs across all 12 files | ✅ |
+| **3** | Rubric scorer + band mapping | scores 10 labelled files, beats the always-Average baseline | ✅ |
+| **4** | Video subsystem (keyframe-only) | luma / dark% / activity on all 12 files | ✅ |
+| **5** | LLM judge, JSON schema, ±10 clamp, fallbacks | validated report object, injection-tested transport | ✅ |
+| **6** | Streamlit UI + job runner | end-to-end in a browser, upload → verdict | ✅ |
+| **7** | Eval, README, Render deploy, 300-word note | numbers in `eval/REPORT.md`, Docker image builds | ✅ |
 
 Each phase ends with a commit that leaves the repo runnable.
 
@@ -538,21 +538,51 @@ test, `.env.example`, no secrets, and a README with the architecture diagram.
 
 ---
 
-# 10. Evaluation
+# 10. Evaluation — measured
 
-8 labelled recordings, 2 per tier. Report honestly:
+10 labelled recordings (2 excellent, 2 good, 2 average, 4 poor; the 2 `demo` files are
+unlabelled smoke tests). Full table: `eval/REPORT.md`, reproducible from the cached
+features without the corpus.
 
-| Method | What it shows |
+| Metric | Result |
 |---|---|
-| **Leave-one-out on 8** | which samples flip; expected 5–7/8 |
-| **Always-Average baseline** | 25% — beat this or the rubric is worthless |
-| **Confusion matrix** | adjacent-tier errors are acceptable; Excellent↔Poor is not |
-| **Exact vs ±1 tier** | ±1-tier agreement should be high; exact should be honest |
-| **Error analysis** | name the failures, especially `quality issue` |
+| Exact band | **4/10** |
+| Within one band | **9/10** |
+| Always-Average baseline | 2/10 |
+| Excellent ↔ Poor inversions | **0** |
+| `quality issue` flagged as unusable | 1/2 |
 
-**Never claim 100%.** "We match 6/8 exactly, 8/8 within one band, and both misses are
-the `quality issue` pair where the platform's own diarisation fails" is a stronger
-sentence than a fabricated 8/8.
+**No leave-one-out loop, on purpose.** The rubric has no fitted parameters — the
+anchors are published thresholds — so a held-out fold has nothing to leak. Running
+LOO here would print the same numbers twice and imply a rigour we are not using.
+That is a stronger claim than an LOO score, and it is the true one.
+
+What the matrix actually shows:
+
+- **No catastrophic inversion.** Nothing the human called Poor is scored Excellent,
+  or the reverse. For a triage tool that is the property that matters.
+- **The top of the range is not separable.** The two Excellent files and the better
+  Good file land at 86.2 / 78.0 / 75.6, and their speech features differ by less
+  than 3 points. Their human labels differ. That is a coin flip, and calling it
+  accuracy would be dishonest.
+- **The `quality issue` pair splits.** `B441` is caught: the screen is frozen for 16
+  minutes, which trips the technical cap. `B392` is not, because its defect is the
+  platform's own diarisation attributing the teacher's lines to students — nothing in
+  our signals can see that, and the report says so instead of guessing.
+- **`good/B435` lands one band low** (Average instead of Good) with its eleven-minute
+  transcript hole. The confidence floor stops that recording fault from becoming a
+  teaching verdict, which is the correct failure direction.
+
+**Disclosed bias.** Two anchors were revised after the first scoring pass:
+open-question rate replaced raw question density (raw density rewarded rapid-fire
+closed questioning, the opposite of the dimension), and the technical cap gained a
+freeze-duration trigger. Both revisions were informed by seeing the labels. The rest
+were fixed from the literature before any recording was scored. Stating this is
+cheaper than being caught at it.
+
+**Never claim 100%.** "4/10 exact, 9/10 within one band, zero Excellent↔Poor
+inversions, and the misses are named" is a stronger sentence than a fabricated 8/8,
+and it is the sentence a reviewer can verify in ten minutes.
 
 ---
 

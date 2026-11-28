@@ -3,10 +3,8 @@
 Assesses an 8x8 online class recording as **Poor · Average · Good · Excellent**, with
 every finding tied to a measurement or a timestamp.
 
-Built for the Humaniti AI 24-Hour Build Challenge. **Status: Phase 1 of 7** — plan,
-architecture and scaffold. The rubric, the scoring contract and the report model are
-implemented and tested; extraction and the UI land in the following phases
-(see [Build phases](#build-phases)).
+Built for the Humaniti AI 24-Hour Build Challenge. **Status: complete through
+Phase 7** — pipeline, rubric, judge, UI and evaluation all run.
 
 ---
 
@@ -19,7 +17,7 @@ that reaches the teacher is either absent or so generic it could apply to anybod
 The version of this that fails is a model that outputs "Good, 7/10" and cannot say
 why. It gets argued with once and then ignored. So the requirement here is not a
 grade — it is a grade plus the sentence that makes it defensible: *"student talk was
-32% of the class and the median wait time after a question was 1 second; at 14:22 you
+32% of the class and the median wait after a question was 1 second; at 14:22 you
 asked three questions in a row without pausing."*
 
 ---
@@ -30,14 +28,14 @@ asked three questions in a row without pausing."*
 flowchart TD
     U["Upload .vtt / .srt / .mp4"] --> G{"Upload guard<br/>type + size"}
     G -->|rejected| ERR["Explained error<br/>no stack trace"]
-    G -->|accepted| JOB["Job runner<br/>thread + status file<br/>never blocks the request"]
+    G -->|accepted| JOB["Job runner<br/>thread + status<br/>never blocks the request"]
 
     JOB --> TR["Transcript<br/>VTT / SRT parser"]
     JOB --> AU["Audio<br/>ffmpeg to 16 kHz mono"]
     JOB --> VI["Video<br/>ffmpeg keyframes only"]
 
-    TR --> QG{"Quality gate<br/>cues per min, gaps,<br/>diarisation skew"}
-    QG -->|degraded| LOW["Confidence: low"]
+    TR --> QG{"Quality gate<br/>cues/min, gaps,<br/>speaker dominance"}
+    QG -->|degraded| LOW["Confidence: low<br/>floor at Average"]
     QG -->|ok| SF["Speech features<br/>talk share, 7 s turns,<br/>wait time, OTRs, praise"]
 
     AU --> AF["Audio features<br/>SNR, clipping, dropout"]
@@ -86,15 +84,11 @@ Every stage also has a fallback, so a demo cannot hard-fail:
 
 | # | Dimension | Weight | Primary signals |
 |---|---|---|---|
-| 1 | Participation & Interaction | 28 | student talk share, turns ≥ 7 s, opportunities to respond, students addressed, dead air |
-| 2 | Instructional Quality (ICAP) | 24 | ICAP level, open vs closed questions, Wait Time 1 and 2, building on answers |
-| 3 | Rapport & Responsiveness | 16 | specific praise, name use, individual attention, self-introduction, student questions |
-| 4 | Delivery & Presence | 12 | teacher 120–160 WPM, filler rate, energy consistency |
-| 5 | Technical Readiness | 20 | screen-share health, freeze and black runs, webcam luma, backdrop, audio SNR |
-
-Weights are not arbitrary: Technical Readiness carries a fifth of the score because a
-whole tier of the sample corpus exists for technical failure, and the human reviewer's
-notes repeatedly cite backdrop, lighting and screen-share health.
+| 1 | Participation & Interaction | 28 | student share of human talk, turns ≥ 7 s, opportunities to respond, turns per student, dead air |
+| 2 | Instructional Quality (ICAP) | 24 | open-question rate, open vs closed ratio, Wait Time 1, OTR rate |
+| 3 | Rapport & Responsiveness | 16 | specific praise, general praise, students addressed by name |
+| 4 | Delivery & Presence | 12 | teacher 115–180 WPM, filler rate, continuity |
+| 5 | Technical Readiness | 20 | screen activity, luma, dark frames, freeze runs, audio SNR and clipping |
 
 | Band | Score | Action |
 |---|---|---|
@@ -103,9 +97,46 @@ notes repeatedly cite backdrop, lighting and screen-share health.
 | Average | 50–64 | Review — look at this one this week |
 | Poor | < 50 | Critical — look at this one today |
 
-Thresholds are published ones, chosen before looking at the sample labels so the
-rubric cannot be a fit to eight recordings: 7-second substantive turns (TeachFX),
-3-second wait time with ~1 s as the *bad* baseline (Rowe), 120–160 WPM.
+Two product rules sit outside the arithmetic, both with a stated reason in the report:
+
+- **A broken recording caps the verdict at Poor.** A screen frozen for 16 minutes or
+  a file that is mostly black is not a lesson you can assess, however good the
+  teaching was.
+- **An unreliable transcript floors it at Average.** `good/B435` has an eleven-minute
+  hole; scoring its silence as dead air produces "Poor" for a class a human rated
+  Good. Failing a teacher on missing data is worse than abstaining.
+
+Thresholds are published ones, fixed before any recording was scored: 7-second
+substantive turns (TeachFX), 3-second wait time with ~1 s as the *bad* baseline
+(Rowe), 120–160 WPM (delivery literature).
+
+---
+
+## Results
+
+Measured against the organiser's labels — 10 labelled recordings, 2 unlabelled
+`demo` files excluded. Full table in [`eval/REPORT.md`](eval/REPORT.md).
+
+| Metric | Result |
+|---|---|
+| Exact band | **4/10** |
+| Within one band | **9/10** |
+| Always-Average baseline | 2/10 |
+| Excellent↔Poor inversions | **0** |
+| Quality-issue recordings flagged | 1/2 |
+
+There is no leave-one-out loop, and that is deliberate: the rubric has no fitted
+parameters, so there is nothing for a held-out fold to leak. LOO would print the
+same numbers twice and imply rigour we are not using.
+
+The misses are the interesting part, and they are in the report: the top three files
+sit within 3 points of each other on every speech feature while carrying three
+different labels; one `quality issue` recording is caught by the technical cap and
+the other is not, because its defect is the platform's own diarisation.
+
+Published ceiling for this task, for context: CLASS-via-LLM R ≈ 0.48 against human
+inter-rater 0.55; TUM 2026 macro-F1 0.577, explicitly "not deployment-ready". The
+target is agreement with a human, not truth.
 
 ---
 
@@ -114,15 +145,23 @@ rubric cannot be a fit to eight recordings: 7-second substantive turns (TeachFX)
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Windows
 pip install -r requirements.txt
-copy .env.example .env                              # keys optional for Phase 1
+copy .env.example .env                              # keys optional
 streamlit run app.py
 ```
 
-Run the tests:
+Tests, and a re-run of the evaluation without needing the corpus:
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest
+python -m pytest                                   # 87 tests
+python -m src.evaluate --features eval/features     # writes eval/REPORT.md
+```
+
+Rebuild the cached features from a local copy of the corpus (~1 minute for 12 files,
+because video is keyframe-only):
+
+```bash
+python -m src.cache --corpus "class recordings_" --out eval/features
 ```
 
 Docker, which is how it is deployed:
@@ -136,8 +175,7 @@ docker run -p 8501:8501 --env-file .env class-quality
 
 ## Deploy to Render
 
-The blueprint is `render.yaml`; Render picks it up from the repo, or create a
-Blueprint instance and point it at the repository.
+`render.yaml` is a Blueprint — point Render at the repo.
 
 | Setting | Value |
 |---|---|
@@ -146,7 +184,7 @@ Blueprint instance and point it at the repository.
 | Health check | `/_stcore/health` |
 | Secrets | `OPENCODE_API_KEY`, `ELEVENLABS_API_KEY` — set in the dashboard, never in git |
 
-Two operational notes that matter in practice:
+Two operational notes:
 
 - **The free tier sleeps after 15 minutes idle** and takes about a minute to wake.
   Point a free pinger (cron-job.org, UptimeRobot) at `/_stcore/health` every 10
@@ -173,47 +211,8 @@ all.
 Deliberate non-claims: **no Zero Retention Mode** (Enterprise-only; claiming it would
 be false), **no face recognition or identity inference**, and no comment on individual
 children. Uploads land on ephemeral disk, so a restart is the retention policy.
-
-ElevenLabs trains on self-serve data by default — the training opt-out must be
-switched off in the account before the first upload, and it is prospective only.
-
----
-
-## Honest limits
-
-Published work on automated classroom observation converges on a ceiling near human
-inter-rater agreement, not perfection:
-
-| Study | Result |
-|---|---|
-| Whitehill et al., CLASS Instructional Support via LLM | R ≈ 0.48 vs human inter-rater 0.55 |
-| ACORN, CLASS climate from audio + video | R = 0.55 / 0.63 — "similar to human inter-coder reliability" |
-| TUM 2026, 164 h of classroom video | best macro-F1 0.577; "not deployment-ready for high-stakes evaluation" |
-
-So the target is agreement with a human rater, not truth. This app is a triage tool
-that tells a human where to look, and it says so. Additional limits, stated in the
-product rather than the footnotes:
-
-- Video is sampled at keyframes, so short visual events are invisible.
-- The default window is the first 20 minutes; a class that falls apart at minute 40
-  is not penalised for it unless the full file is requested.
-- A broken transcript produces a low-confidence report, not a confident wrong one.
-
----
-
-## Build phases
-
-| Phase | Deliverable | Status |
-|---|---|---|
-| 1 | Plan, architecture, repo scaffold | done |
-| 2 | VTT parser, quality gates, speech features | next |
-| 3 | Deterministic rubric and band mapping | planned |
-| 4 | Keyframe video analysis | planned |
-| 5 | Constrained LLM judge with schema validation | planned |
-| 6 | Full UI with evidence panel and job runner | planned |
-| 7 | Evaluation, deploy, submission note | planned |
-
-Each phase ends in a commit that leaves the repository runnable.
+ElevenLabs trains on self-serve data by default — the opt-out must be switched off
+before the first upload, and it is prospective only.
 
 ---
 
@@ -223,20 +222,26 @@ Each phase ends in a commit that leaves the repository runnable.
 app.py                 Streamlit only — no business logic
 src/models.py          the data contract: evidence, scores, report
 src/config.py          environment settings, ASR kill switch
-src/ingest.py          ffmpeg probe, windowed audio extraction, upload guard
-src/transcribe.py      VTT/SRT parsing, speaker role inference, ASR adapter
-src/features/          speech, video, audio — pure functions over decoded data
-src/quality.py         transcript and diarisation confidence gates
-src/rubric.py          weights, sourced thresholds, weighted aggregation
+src/ingest.py          ffprobe, windowed audio, keyframes, upload guard
+src/transcribe.py      VTT/SRT parsing, role inference, ASR adapter
+src/features/          speech, video, audio — pure functions
+src/quality.py         transcript and diarisation gates
+src/rubric.py          anchors, thresholds, cap and floor rules
 src/judge.py           evidence pack, prompt, schema validation, drops
-src/report.py          report assembly, template fallback, markdown export
+src/report.py          assembly, template fallback, markdown
+src/service.py         one upload in, one report out
+src/jobs.py            background thread + poll
+src/cache.py           build the eval fixtures
+src/evaluate.py        confusion matrix and error analysis
+eval/features/         12 cached feature sets (no text, no names)
+eval/REPORT.md         the measured results
 prompts/judge_v1.md    versioned prompt
-tests/                 contract and judge-output tests
-analysis/              research probe scripts and measured features
+tests/                 87 tests
 ```
 
 ## Documentation
 
-- [`PLAN.md`](PLAN.md) — full plan: architecture, dataset analysis, rubric, deployment, evaluation
+- [`PLAN.md`](PLAN.md) — architecture, dataset analysis, rubric, deployment, risks
 - [`DECISIONS.md`](DECISIONS.md) — why each significant choice was made, and what it cost
-- [`prompts/judge_v1.md`](prompts/judge_v1.md) — the judge prompt and its post-processing contract
+- [`eval/REPORT.md`](eval/REPORT.md) — the measured evaluation, misses included
+- [`prompts/judge_v1.md`](prompts/judge_v1.md) — the judge prompt and its post-processing

@@ -21,7 +21,7 @@ Source of the numbers: PLAN.md §4 (rubric) and §7a (judge contract).
 
 from __future__ import annotations
 
-from datetime import datetime, timezone
+from datetime import UTC, datetime
 from enum import Enum
 from typing import Literal
 
@@ -40,7 +40,7 @@ class Band(str, Enum):
     EXCELLENT = "excellent"
 
     @classmethod
-    def from_score(cls, score: float) -> "Band":
+    def from_score(cls, score: float) -> Band:
         """Map a 0-100 score onto a band.
 
         Boundaries are inclusive at the bottom: 80.0 is Excellent, 79.99 is Good.
@@ -54,7 +54,7 @@ class Band(str, Enum):
         return cls.POOR
 
     @property
-    def action(self) -> "Action":
+    def action(self) -> Action:
         """What someone should *do* about this verdict.
 
         Borrowed from Wise's session-health pattern: a band that carries an
@@ -144,7 +144,7 @@ class SpeakerTurn(BaseModel):
     word_count: int = Field(default=0, ge=0)
 
     @model_validator(mode="after")
-    def _timing(self) -> "SpeakerTurn":
+    def _timing(self) -> SpeakerTurn:
         if self.end_s < self.start_s:
             raise ValueError(
                 f"turn {self.index}: end_s ({self.end_s}) precedes start_s ({self.start_s})"
@@ -206,7 +206,7 @@ class SpeechFeatures(BaseModel):
     filler_rate_per_100w: float | None = Field(default=None, ge=0)
 
     @model_validator(mode="after")
-    def _ratios_fit(self) -> "SpeechFeatures":
+    def _ratios_fit(self) -> SpeechFeatures:
         total = self.teacher_talk_ratio + self.student_talk_ratio + self.shared_audio_ratio
         if total > 1.02:
             raise ValueError(f"talk ratios sum to {total:.3f}, which exceeds 1.0")
@@ -260,7 +260,7 @@ class AudioFeatures(BaseModel):
     dropout_ratio: float = Field(default=0.0, ge=0, le=1)
 
     @model_validator(mode="after")
-    def _snr_plausible(self) -> "AudioFeatures":
+    def _snr_plausible(self) -> AudioFeatures:
         if self.snr_db is not None and self.snr_db < -20:
             raise ValueError("snr_db below -20 dB usually means the measurement failed")
         return self
@@ -312,10 +312,10 @@ class FeatureSet(BaseModel):
     quality: QualityFlags = Field(default_factory=QualityFlags)
 
     extractor_version: str = "0.1.0"
-    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     @model_validator(mode="after")
-    def _window_within_duration(self) -> "FeatureSet":
+    def _window_within_duration(self) -> FeatureSet:
         if self.window_min is not None and self.window_min > self.duration_min + 0.01:
             raise ValueError("window_min cannot exceed duration_min")
         return self
@@ -345,7 +345,7 @@ class Evidence(BaseModel):
     value: float | None = None
 
     @model_validator(mode="after")
-    def _anchored(self) -> "Evidence":
+    def _anchored(self) -> Evidence:
         if self.kind == "metric":
             if self.metric is None or self.value is None:
                 raise ValueError("metric evidence requires both `metric` and `value`")
@@ -409,7 +409,7 @@ class JudgeOutput(BaseModel):
     limitations: list[str] = Field(default_factory=list, max_length=6)
 
     @model_validator(mode="after")
-    def _adjustment_justified(self) -> "JudgeOutput":
+    def _adjustment_justified(self) -> JudgeOutput:
         if self.score_adjustment != 0:
             reason = (self.adjustment_reason or "").strip()
             if len(reason) < 15:
@@ -461,12 +461,12 @@ class Report(BaseModel):
 
     evidence_pack_version: str = "1"
     model: str | None = None
-    generated_at: datetime = Field(default_factory=lambda: datetime.now(timezone.utc))
+    generated_at: datetime = Field(default_factory=lambda: datetime.now(UTC))
 
     # ── consistency ──────────────────────────────────────────────────────────
 
     @model_validator(mode="after")
-    def _dimensions_complete(self) -> "Report":
+    def _dimensions_complete(self) -> Report:
         seen = [d.dimension for d in self.dimensions]
         if len(set(seen)) != len(seen):
             raise ValueError("each dimension may appear only once")
@@ -479,7 +479,7 @@ class Report(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def _score_matches_components(self) -> "Report":
+    def _score_matches_components(self) -> Report:
         """The published score must equal the weighted sum of what we published.
 
         Without this, a subtitle like "Excellent" could sit above five bars that
@@ -495,7 +495,7 @@ class Report(BaseModel):
         return self
 
     @model_validator(mode="after")
-    def _adjustment_justified(self) -> "Report":
+    def _adjustment_justified(self) -> Report:
         if self.score_adjustment != 0 and len((self.adjustment_reason or "").strip()) < 15:
             raise ValueError(
                 "a non-zero score_adjustment requires a concrete adjustment_reason"

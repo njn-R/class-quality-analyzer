@@ -99,7 +99,6 @@ def _blocks(data: str) -> list[tuple[float, float, list[str]]]:
         line = raw_line.strip("\ufeff").strip()
         if "-->" in line:
             flush()
-            found = _TIMESTAMP.findall(line)
             matches = list(_TIMESTAMP.finditer(line))
             if len(matches) >= 2:
                 start, end = _seconds(matches[0]), _seconds(matches[1])
@@ -126,7 +125,7 @@ def parse_transcript(data: bytes, *, suffix: str = ".vtt") -> list[SpeakerTurn]:
     text = data.decode("utf-8", errors="replace")
     turns: list[SpeakerTurn] = []
 
-    for index, (start, end, lines) in enumerate(_blocks(text)):
+    for start, end, lines in _blocks(text):
         body = clean_text(" ".join(lines))
         if not body:
             continue

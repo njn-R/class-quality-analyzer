@@ -16,8 +16,8 @@ import sys
 import time
 from pathlib import Path
 
-from src.models import FeatureSet
 from src.ingest import find_sibling_transcript
+from src.models import FeatureSet
 from src.pipeline import analyse_path
 
 TIERS = ("excellent", "good", "average", "weak", "quality issue", "demo")

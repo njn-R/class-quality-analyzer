@@ -21,7 +21,6 @@ from src.quality import assess_transcript
 from src.rubric import grade
 from src.transcribe import assign_roles, clean_text, parse_transcript
 
-
 VTT = """WEBVTT
 
 1

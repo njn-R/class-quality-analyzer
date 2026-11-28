@@ -22,7 +22,7 @@ from src.models import (
     VideoFeatures,
 )
 from src.report import render_markdown, template_report
-from src.rubric import aggregate, dimensions_from_scores
+from src.rubric import Grade, aggregate, dimensions_from_scores
 
 
 def good_observation(**overrides) -> dict:
@@ -162,7 +162,8 @@ def feature_set(**overrides) -> FeatureSet:
 
 def test_template_report_is_valid_and_anchored() -> None:
     dimensions = dimensions_from_scores(SCORES)
-    report = template_report(feature_set(), dimensions)
+    scored = Grade(dimensions=dimensions, raw_score=aggregate(dimensions))
+    report = template_report(feature_set(), scored)
 
     # 42/55/61/74/88 at 28/24/16/12/20 weights = 61.2, which is Average, not Poor.
     assert report.computed_score == pytest.approx(61.2)
@@ -176,7 +177,13 @@ def test_template_report_is_valid_and_anchored() -> None:
 
 
 def test_template_report_scales_with_the_scores() -> None:
-    strong = template_report(feature_set(), dimensions_from_scores({d: 90.0 for d in Dimension}))
+    strong = template_report(
+        feature_set(),
+        Grade(
+            dimensions=dimensions_from_scores({d: 90.0 for d in Dimension}),
+            raw_score=90.0,
+        ),
+    )
     assert strong.band is Band.EXCELLENT
     assert strong.action.value == "healthy"
 
@@ -201,7 +208,13 @@ def test_keyframe_sampling_is_disclosed_when_video_exists() -> None:
 
 
 def test_markdown_contains_the_verdict_and_every_dimension() -> None:
-    report = template_report(feature_set(), dimensions_from_scores(SCORES))
+    report = template_report(
+        feature_set(),
+        Grade(
+            dimensions=dimensions_from_scores(SCORES),
+            raw_score=aggregate(dimensions_from_scores(SCORES)),
+        ),
+    )
     md = render_markdown(report)
     assert "Class quality: Average" in md
     assert "Score 61.2/100" in md

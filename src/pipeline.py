@@ -20,8 +20,8 @@ from src.ingest import (
     MEDIA_SUFFIXES,
     TRANSCRIPT_SUFFIXES,
     MediaProbe,
-    find_sibling_transcript,
     extract_audio,
+    find_sibling_transcript,
     iter_audio,
     probe,
 )
