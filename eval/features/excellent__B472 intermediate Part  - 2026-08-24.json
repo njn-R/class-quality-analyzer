@@ -1,0 +1,62 @@
+{
+  "tier": "excellent",
+  "label": "excellent",
+  "features": {
+    "recording_id": "B472 intermediate Part  - 2026-08-24",
+    "source": "vtt",
+    "duration_min": 55.988,
+    "window_min": 55.988,
+    "speech": {
+      "duration_min": 55.988,
+      "cues_per_min": 16.65,
+      "teacher_talk_ratio": 0.3799,
+      "student_talk_ratio": 0.2639,
+      "shared_audio_ratio": 0.1737,
+      "student_turns": 389,
+      "substantive_turns": 13,
+      "substantive_ratio": 0.0334,
+      "dead_air_ratio": 0.0031,
+      "max_gap_s": 10.5,
+      "questions_total": 131,
+      "open_questions": 13,
+      "closed_questions": 118,
+      "opportunities_to_respond": 131,
+      "specific_praise": 27,
+      "general_praise": 12,
+      "distinct_students_addressed": 5,
+      "wait_time_1_s": 0.49,
+      "wait_time_2_s": 0.65,
+      "teacher_wpm": 179.1,
+      "filler_rate_per_100w": 71.9
+    },
+    "video": {
+      "frames_sampled": 261,
+      "effective_fps": 0.0777,
+      "mean_luma": 103.8,
+      "dark_ratio": 0.0077,
+      "activity_rate": 0.7577,
+      "longest_freeze_s": 23.1,
+      "frozen_ratio": 0.0615,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.0958,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -18.1,
+      "noise_floor_dbfs": -51.7,
+      "snr_db": 38.8,
+      "clipping_ratio": 0.00044,
+      "dropout_ratio": 0.1979
+    },
+    "quality": {
+      "transcript_confidence": "high",
+      "diarisation_confidence": "high",
+      "video_confidence": "medium",
+      "gates": [],
+      "notes": []
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:12:27.985016Z"
+  }
+}

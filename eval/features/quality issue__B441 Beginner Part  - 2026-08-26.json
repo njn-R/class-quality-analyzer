@@ -1,0 +1,66 @@
+{
+  "tier": "quality issue",
+  "label": "poor",
+  "features": {
+    "recording_id": "B441 Beginner Part  - 2026-08-26",
+    "source": "vtt",
+    "duration_min": 89.435,
+    "window_min": 89.435,
+    "speech": {
+      "duration_min": 89.435,
+      "cues_per_min": 8.23,
+      "teacher_talk_ratio": 0.264,
+      "student_talk_ratio": 0.072,
+      "shared_audio_ratio": 0.1317,
+      "student_turns": 234,
+      "substantive_turns": 3,
+      "substantive_ratio": 0.0128,
+      "dead_air_ratio": 0.2204,
+      "max_gap_s": 483.5,
+      "questions_total": 154,
+      "open_questions": 4,
+      "closed_questions": 150,
+      "opportunities_to_respond": 154,
+      "specific_praise": 15,
+      "general_praise": 32,
+      "distinct_students_addressed": 9,
+      "wait_time_1_s": 1.18,
+      "wait_time_2_s": 0.48,
+      "teacher_wpm": 142.8,
+      "filler_rate_per_100w": 66.4
+    },
+    "video": {
+      "frames_sampled": 214,
+      "effective_fps": 0.0399,
+      "mean_luma": 88.4,
+      "dark_ratio": 0.0,
+      "activity_rate": 0.3099,
+      "longest_freeze_s": 990.0,
+      "frozen_ratio": 0.4883,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.2617,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -20.0,
+      "noise_floor_dbfs": -49.5,
+      "snr_db": 37.4,
+      "clipping_ratio": 0.00052,
+      "dropout_ratio": 0.5601
+    },
+    "quality": {
+      "transcript_confidence": "medium",
+      "diarisation_confidence": "high",
+      "video_confidence": "low",
+      "gates": [
+        "transcript_gap>180s"
+      ],
+      "notes": [
+        "A 8-minute stretch of the recording has no subtitles, so pauses in that window are not real pauses."
+      ]
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:13:00.538721Z"
+  }
+}

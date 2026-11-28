@@ -1,0 +1,70 @@
+{
+  "tier": "good",
+  "label": "good",
+  "features": {
+    "recording_id": "B435 intermediate Part  - 2026-07-25",
+    "source": "vtt",
+    "duration_min": 44.473,
+    "window_min": 44.473,
+    "speech": {
+      "duration_min": 44.473,
+      "cues_per_min": 5.53,
+      "teacher_talk_ratio": 0.1661,
+      "student_talk_ratio": 0.0376,
+      "shared_audio_ratio": 0.1695,
+      "student_turns": 55,
+      "substantive_turns": 1,
+      "substantive_ratio": 0.0182,
+      "dead_air_ratio": 0.2093,
+      "max_gap_s": 686.8,
+      "questions_total": 49,
+      "open_questions": 3,
+      "closed_questions": 46,
+      "opportunities_to_respond": 50,
+      "specific_praise": 4,
+      "general_praise": 0,
+      "distinct_students_addressed": 3,
+      "wait_time_1_s": 2.08,
+      "wait_time_2_s": 1.01,
+      "teacher_wpm": 160.0,
+      "filler_rate_per_100w": 66.0
+    },
+    "video": {
+      "frames_sampled": 109,
+      "effective_fps": 0.0408,
+      "mean_luma": 66.3,
+      "dark_ratio": 0.0275,
+      "activity_rate": 0.4444,
+      "longest_freeze_s": 390.0,
+      "frozen_ratio": 0.2963,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.3119,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -20.7,
+      "noise_floor_dbfs": -47.6,
+      "snr_db": 36.0,
+      "clipping_ratio": 3e-05,
+      "dropout_ratio": 0.6385
+    },
+    "quality": {
+      "transcript_confidence": "low",
+      "diarisation_confidence": "medium",
+      "video_confidence": "low",
+      "gates": [
+        "low_turn_density<8/min",
+        "transcript_gap>180s",
+        "few_distinct_speakers"
+      ],
+      "notes": [
+        "Only 5.5 cues per minute; subtitles are probably incomplete.",
+        "A 11-minute stretch of the recording has no subtitles, so pauses in that window are not real pauses.",
+        "Fewer than three distinct voices were detected."
+      ]
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:12:38.819806Z"
+  }
+}

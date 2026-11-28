@@ -1,0 +1,66 @@
+{
+  "tier": "demo",
+  "label": "demo",
+  "features": {
+    "recording_id": "Demo  malayalam",
+    "source": "vtt",
+    "duration_min": 51.704,
+    "window_min": 51.704,
+    "speech": {
+      "duration_min": 51.704,
+      "cues_per_min": 11.35,
+      "teacher_talk_ratio": 0.5324,
+      "student_talk_ratio": 0.11,
+      "shared_audio_ratio": 0.0,
+      "student_turns": 195,
+      "substantive_turns": 5,
+      "substantive_ratio": 0.0256,
+      "dead_air_ratio": 0.0564,
+      "max_gap_s": 126.3,
+      "questions_total": 74,
+      "open_questions": 1,
+      "closed_questions": 73,
+      "opportunities_to_respond": 74,
+      "specific_praise": 2,
+      "general_praise": 65,
+      "distinct_students_addressed": 0,
+      "wait_time_1_s": 0.94,
+      "wait_time_2_s": 0.27,
+      "teacher_wpm": 67.4,
+      "filler_rate_per_100w": 58.8
+    },
+    "video": {
+      "frames_sampled": 199,
+      "effective_fps": 0.0641,
+      "mean_luma": 79.3,
+      "dark_ratio": 0.0151,
+      "activity_rate": 0.6364,
+      "longest_freeze_s": 110.8,
+      "frozen_ratio": 0.1768,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.3719,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -21.7,
+      "noise_floor_dbfs": -50.2,
+      "snr_db": 34.6,
+      "clipping_ratio": 0.0,
+      "dropout_ratio": 0.3398
+    },
+    "quality": {
+      "transcript_confidence": "medium",
+      "diarisation_confidence": "medium",
+      "video_confidence": "medium",
+      "gates": [
+        "few_distinct_speakers"
+      ],
+      "notes": [
+        "Fewer than three distinct voices were detected."
+      ]
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:12:15.696851Z"
+  }
+}

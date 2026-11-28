@@ -1,0 +1,62 @@
+{
+  "tier": "average",
+  "label": "average",
+  "features": {
+    "recording_id": "B516 Beginner Part  - 2026-09-03",
+    "source": "vtt",
+    "duration_min": 43.605,
+    "window_min": 43.605,
+    "speech": {
+      "duration_min": 43.605,
+      "cues_per_min": 11.49,
+      "teacher_talk_ratio": 0.421,
+      "student_talk_ratio": 0.1155,
+      "shared_audio_ratio": 0.0,
+      "student_turns": 141,
+      "substantive_turns": 6,
+      "substantive_ratio": 0.0426,
+      "dead_air_ratio": 0.2666,
+      "max_gap_s": 79.6,
+      "questions_total": 103,
+      "open_questions": 4,
+      "closed_questions": 99,
+      "opportunities_to_respond": 103,
+      "specific_praise": 1,
+      "general_praise": 4,
+      "distinct_students_addressed": 2,
+      "wait_time_1_s": 1.67,
+      "wait_time_2_s": 0.56,
+      "teacher_wpm": 122.9,
+      "filler_rate_per_100w": 80.2
+    },
+    "video": {
+      "frames_sampled": 126,
+      "effective_fps": 0.0482,
+      "mean_luma": 52.3,
+      "dark_ratio": 0.0238,
+      "activity_rate": 0.648,
+      "longest_freeze_s": 90.0,
+      "frozen_ratio": 0.104,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.119,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -21.1,
+      "noise_floor_dbfs": -55.3,
+      "snr_db": 40.8,
+      "clipping_ratio": 0.00072,
+      "dropout_ratio": 0.4955
+    },
+    "quality": {
+      "transcript_confidence": "high",
+      "diarisation_confidence": "high",
+      "video_confidence": "low",
+      "gates": [],
+      "notes": []
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:12:09.780000Z"
+  }
+}

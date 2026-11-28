@@ -440,6 +440,19 @@ class Report(BaseModel):
     score_adjustment: int = Field(default=0, ge=-10, le=10)
     adjustment_reason: str | None = Field(default=None, max_length=400)
 
+    #: A hard ceiling applied when the recording itself is unusable. The weighted
+    #: score can be 61 and the verdict still Poor, because a class you cannot see
+    #: or hear is not a usable class. Carried separately from the dimension scores
+    #: so the arithmetic stays honest and the reason stays visible.
+    score_cap: float | None = Field(default=None, ge=0, le=100)
+    cap_reason: str | None = Field(default=None, max_length=400)
+
+    #: A hard floor applied when the transcript is too unreliable to demonstrate a
+    #: failure. Absence of evidence is not evidence of absence, and a review system
+    #: that fails people on missing data is worse than one that abstains.
+    score_floor: float | None = Field(default=None, ge=0, le=100)
+    floor_reason: str | None = Field(default=None, max_length=400)
+
     confidence: Confidence
     summary: str = Field(min_length=1, max_length=2000)
     dimensions: list[DimensionScore] = Field(min_length=5, max_length=5)
@@ -487,6 +500,10 @@ class Report(BaseModel):
             raise ValueError(
                 "a non-zero score_adjustment requires a concrete adjustment_reason"
             )
+        if self.score_cap is not None and len((self.cap_reason or "").strip()) < 15:
+            raise ValueError("a score_cap requires a concrete cap_reason")
+        if self.score_floor is not None and len((self.floor_reason or "").strip()) < 15:
+            raise ValueError("a score_floor requires a concrete floor_reason")
         return self
 
     # ── derived ──────────────────────────────────────────────────────────────
@@ -494,7 +511,12 @@ class Report(BaseModel):
     @computed_field  # type: ignore[prop-decorator]
     @property
     def final_score(self) -> float:
-        return round(min(100.0, max(0.0, self.computed_score + self.score_adjustment)), 1)
+        adjusted = min(100.0, max(0.0, self.computed_score + self.score_adjustment))
+        if self.score_cap is not None:
+            adjusted = min(adjusted, self.score_cap)
+        if self.score_floor is not None:
+            adjusted = max(adjusted, self.score_floor)
+        return round(adjusted, 1)
 
     @computed_field  # type: ignore[prop-decorator]
     @property

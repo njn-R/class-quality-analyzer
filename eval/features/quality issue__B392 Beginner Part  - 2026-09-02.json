@@ -1,0 +1,62 @@
+{
+  "tier": "quality issue",
+  "label": "poor",
+  "features": {
+    "recording_id": "B392 Beginner Part  - 2026-09-02",
+    "source": "vtt",
+    "duration_min": 60.464,
+    "window_min": 60.464,
+    "speech": {
+      "duration_min": 60.464,
+      "cues_per_min": 12.78,
+      "teacher_talk_ratio": 0.4412,
+      "student_talk_ratio": 0.1498,
+      "shared_audio_ratio": 0.0,
+      "student_turns": 235,
+      "substantive_turns": 17,
+      "substantive_ratio": 0.0723,
+      "dead_air_ratio": 0.1603,
+      "max_gap_s": 103.8,
+      "questions_total": 136,
+      "open_questions": 3,
+      "closed_questions": 133,
+      "opportunities_to_respond": 136,
+      "specific_praise": 23,
+      "general_praise": 14,
+      "distinct_students_addressed": 5,
+      "wait_time_1_s": 1.67,
+      "wait_time_2_s": 0.94,
+      "teacher_wpm": 142.9,
+      "filler_rate_per_100w": 49.1
+    },
+    "video": {
+      "frames_sampled": 247,
+      "effective_fps": 0.0681,
+      "mean_luma": 47.6,
+      "dark_ratio": 0.0081,
+      "activity_rate": 0.7276,
+      "longest_freeze_s": 49.9,
+      "frozen_ratio": 0.1626,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.7085,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -20.2,
+      "noise_floor_dbfs": -65.4,
+      "snr_db": 45.0,
+      "clipping_ratio": 0.00031,
+      "dropout_ratio": 0.4005
+    },
+    "quality": {
+      "transcript_confidence": "high",
+      "diarisation_confidence": "high",
+      "video_confidence": "medium",
+      "gates": [],
+      "notes": []
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:12:51.581776Z"
+  }
+}

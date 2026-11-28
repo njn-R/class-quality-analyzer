@@ -1,0 +1,62 @@
+{
+  "tier": "weak",
+  "label": "poor",
+  "features": {
+    "recording_id": "B558 Beginner part - 2026-09-05",
+    "source": "vtt",
+    "duration_min": 46.181,
+    "window_min": 46.181,
+    "speech": {
+      "duration_min": 46.181,
+      "cues_per_min": 13.71,
+      "teacher_talk_ratio": 0.4675,
+      "student_talk_ratio": 0.0828,
+      "shared_audio_ratio": 0.0,
+      "student_turns": 116,
+      "substantive_turns": 2,
+      "substantive_ratio": 0.0172,
+      "dead_air_ratio": 0.0817,
+      "max_gap_s": 63.8,
+      "questions_total": 106,
+      "open_questions": 5,
+      "closed_questions": 101,
+      "opportunities_to_respond": 107,
+      "specific_praise": 6,
+      "general_praise": 41,
+      "distinct_students_addressed": 2,
+      "wait_time_1_s": 0.79,
+      "wait_time_2_s": 0.73,
+      "teacher_wpm": 158.2,
+      "filler_rate_per_100w": 60.3
+    },
+    "video": {
+      "frames_sampled": 99,
+      "effective_fps": 0.0357,
+      "mean_luma": 74.2,
+      "dark_ratio": 0.0,
+      "activity_rate": 0.3061,
+      "longest_freeze_s": 120.0,
+      "frozen_ratio": 0.2959,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.0909,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -22.9,
+      "noise_floor_dbfs": -53.2,
+      "snr_db": 36.8,
+      "clipping_ratio": 0.0,
+      "dropout_ratio": 0.3551
+    },
+    "quality": {
+      "transcript_confidence": "high",
+      "diarisation_confidence": "high",
+      "video_confidence": "low",
+      "gates": [],
+      "notes": []
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:13:12.036394Z"
+  }
+}

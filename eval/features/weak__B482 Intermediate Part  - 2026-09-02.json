@@ -1,0 +1,68 @@
+{
+  "tier": "weak",
+  "label": "poor",
+  "features": {
+    "recording_id": "B482 Intermediate Part  - 2026-09-02",
+    "source": "vtt",
+    "duration_min": 59.205,
+    "window_min": 59.205,
+    "speech": {
+      "duration_min": 59.205,
+      "cues_per_min": 5.84,
+      "teacher_talk_ratio": 0.1641,
+      "student_talk_ratio": 0.0786,
+      "shared_audio_ratio": 0.0,
+      "student_turns": 130,
+      "substantive_turns": 4,
+      "substantive_ratio": 0.0308,
+      "dead_air_ratio": 0.4314,
+      "max_gap_s": 234.6,
+      "questions_total": 58,
+      "open_questions": 4,
+      "closed_questions": 54,
+      "opportunities_to_respond": 58,
+      "specific_praise": 6,
+      "general_praise": 0,
+      "distinct_students_addressed": 3,
+      "wait_time_1_s": 2.16,
+      "wait_time_2_s": 0.98,
+      "teacher_wpm": 155.5,
+      "filler_rate_per_100w": 91.4
+    },
+    "video": {
+      "frames_sampled": 139,
+      "effective_fps": 0.0391,
+      "mean_luma": 72.2,
+      "dark_ratio": 0.0072,
+      "activity_rate": 0.4058,
+      "longest_freeze_s": 120.3,
+      "frozen_ratio": 0.2174,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.0863,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -25.9,
+      "noise_floor_dbfs": -68.5,
+      "snr_db": 45.0,
+      "clipping_ratio": 2e-05,
+      "dropout_ratio": 0.3889
+    },
+    "quality": {
+      "transcript_confidence": "low",
+      "diarisation_confidence": "high",
+      "video_confidence": "low",
+      "gates": [
+        "low_turn_density<8/min",
+        "transcript_gap>180s"
+      ],
+      "notes": [
+        "Only 5.8 cues per minute; subtitles are probably incomplete.",
+        "A 4-minute stretch of the recording has no subtitles, so pauses in that window are not real pauses."
+      ]
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:13:07.222566Z"
+  }
+}

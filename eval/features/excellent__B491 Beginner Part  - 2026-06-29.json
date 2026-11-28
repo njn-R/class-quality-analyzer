@@ -1,0 +1,62 @@
+{
+  "tier": "excellent",
+  "label": "excellent",
+  "features": {
+    "recording_id": "B491 Beginner Part  - 2026-06-29",
+    "source": "vtt",
+    "duration_min": 53.851,
+    "window_min": 53.851,
+    "speech": {
+      "duration_min": 53.851,
+      "cues_per_min": 18.07,
+      "teacher_talk_ratio": 0.465,
+      "student_talk_ratio": 0.2765,
+      "shared_audio_ratio": 0.0,
+      "student_turns": 497,
+      "substantive_turns": 9,
+      "substantive_ratio": 0.0181,
+      "dead_air_ratio": 0.037,
+      "max_gap_s": 27.5,
+      "questions_total": 156,
+      "open_questions": 11,
+      "closed_questions": 145,
+      "opportunities_to_respond": 157,
+      "specific_praise": 26,
+      "general_praise": 39,
+      "distinct_students_addressed": 1,
+      "wait_time_1_s": 0.78,
+      "wait_time_2_s": 0.37,
+      "teacher_wpm": 153.5,
+      "filler_rate_per_100w": 97.8
+    },
+    "video": {
+      "frames_sampled": 244,
+      "effective_fps": 0.0755,
+      "mean_luma": 68.9,
+      "dark_ratio": 0.0328,
+      "activity_rate": 0.7366,
+      "longest_freeze_s": 26.1,
+      "frozen_ratio": 0.1029,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.2582,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -20.1,
+      "noise_floor_dbfs": -54.8,
+      "snr_db": 40.5,
+      "clipping_ratio": 4e-05,
+      "dropout_ratio": 0.2685
+    },
+    "quality": {
+      "transcript_confidence": "high",
+      "diarisation_confidence": "high",
+      "video_confidence": "medium",
+      "gates": [],
+      "notes": []
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:12:34.263747Z"
+  }
+}

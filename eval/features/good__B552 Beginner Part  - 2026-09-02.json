@@ -1,0 +1,62 @@
+{
+  "tier": "good",
+  "label": "good",
+  "features": {
+    "recording_id": "B552 Beginner Part  - 2026-09-02",
+    "source": "vtt",
+    "duration_min": 45.825,
+    "window_min": 45.825,
+    "speech": {
+      "duration_min": 45.825,
+      "cues_per_min": 18.55,
+      "teacher_talk_ratio": 0.3999,
+      "student_talk_ratio": 0.2864,
+      "shared_audio_ratio": 0.0,
+      "student_turns": 382,
+      "substantive_turns": 10,
+      "substantive_ratio": 0.0262,
+      "dead_air_ratio": 0.0948,
+      "max_gap_s": 73.1,
+      "questions_total": 143,
+      "open_questions": 9,
+      "closed_questions": 134,
+      "opportunities_to_respond": 143,
+      "specific_praise": 29,
+      "general_praise": 28,
+      "distinct_students_addressed": 1,
+      "wait_time_1_s": 0.93,
+      "wait_time_2_s": 0.6,
+      "teacher_wpm": 166.7,
+      "filler_rate_per_100w": 50.1
+    },
+    "video": {
+      "frames_sampled": 137,
+      "effective_fps": 0.0498,
+      "mean_luma": 84.9,
+      "dark_ratio": 0.0219,
+      "activity_rate": 0.5221,
+      "longest_freeze_s": 90.0,
+      "frozen_ratio": 0.1324,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.1314,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -19.8,
+      "noise_floor_dbfs": -56.1,
+      "snr_db": 42.4,
+      "clipping_ratio": 2e-05,
+      "dropout_ratio": 0.264
+    },
+    "quality": {
+      "transcript_confidence": "high",
+      "diarisation_confidence": "high",
+      "video_confidence": "low",
+      "gates": [],
+      "notes": []
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:12:44.067646Z"
+  }
+}

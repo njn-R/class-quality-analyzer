@@ -1,0 +1,66 @@
+{
+  "tier": "demo",
+  "label": "demo",
+  "features": {
+    "recording_id": "Demo english",
+    "source": "vtt",
+    "duration_min": 44.059,
+    "window_min": 44.059,
+    "speech": {
+      "duration_min": 44.059,
+      "cues_per_min": 15.21,
+      "teacher_talk_ratio": 0.5182,
+      "student_talk_ratio": 0.3489,
+      "shared_audio_ratio": 0.0014,
+      "student_turns": 265,
+      "substantive_turns": 33,
+      "substantive_ratio": 0.1245,
+      "dead_air_ratio": 0.0,
+      "max_gap_s": 8.7,
+      "questions_total": 147,
+      "open_questions": 15,
+      "closed_questions": 132,
+      "opportunities_to_respond": 147,
+      "specific_praise": 12,
+      "general_praise": 14,
+      "distinct_students_addressed": 0,
+      "wait_time_1_s": 0.65,
+      "wait_time_2_s": 0.32,
+      "teacher_wpm": 167.4,
+      "filler_rate_per_100w": 75.9
+    },
+    "video": {
+      "frames_sampled": 188,
+      "effective_fps": 0.0711,
+      "mean_luma": 83.0,
+      "dark_ratio": 0.0053,
+      "activity_rate": 0.7112,
+      "longest_freeze_s": 25.6,
+      "frozen_ratio": 0.1283,
+      "layout": "unknown",
+      "webcam_luma": null,
+      "backdrop_match_ratio": 0.3298,
+      "webcam_present_ratio": null
+    },
+    "audio": {
+      "mean_rms_dbfs": -19.6,
+      "noise_floor_dbfs": -49.7,
+      "snr_db": 35.0,
+      "clipping_ratio": 0.00018,
+      "dropout_ratio": 0.1772
+    },
+    "quality": {
+      "transcript_confidence": "medium",
+      "diarisation_confidence": "medium",
+      "video_confidence": "medium",
+      "gates": [
+        "few_distinct_speakers"
+      ],
+      "notes": [
+        "Fewer than three distinct voices were detected."
+      ]
+    },
+    "extractor_version": "0.1.0",
+    "generated_at": "2026-11-28T16:12:21.221773Z"
+  }
+}
