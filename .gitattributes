@@ -1,0 +1,8 @@
+# Normalise to LF in the repository and on checkout.
+# The Dockerfile is the reason: a CRLF line ending after a `\` continuation
+# breaks the build on a Linux host in a way that is very hard to see.
+* text=auto eol=lf
+
+*.png binary
+*.jpg binary
+*.pdf binary

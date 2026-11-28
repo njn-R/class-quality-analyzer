@@ -1,0 +1,13 @@
+[server]
+# Recordings run to 325 MB; Streamlit's default cap is 200 MB.
+maxUploadSize = 600
+headless = true
+# No auto-reload in production: it costs CPU we do not have on 0.1 cores.
+fileWatcherType = "none"
+
+[browser]
+gatherUsageStats = false
+
+[theme]
+base = "light"
+primaryColor = "#2E6F5E"

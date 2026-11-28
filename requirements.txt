@@ -1,0 +1,13 @@
+# Runtime dependencies.
+#
+# Deliberately no OpenCV: ffmpeg decodes, numpy does the arithmetic. Saves ~80 MB
+# of image and every native-wheel headache on a 512 MB instance.
+#
+# numpy and openai are pinned now even though Phase 1 barely uses them, so the
+# Docker image is proven to build before the phases that need them land.
+
+streamlit>=1.50,<2.0
+pydantic>=2.9,<3.0
+numpy>=2.0,<3.0
+openai>=1.55,<2.0
+python-dotenv>=1.0,<2.0

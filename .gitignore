@@ -1,0 +1,41 @@
+# ─── confidential class recordings: NEVER commit ──────────────────────────────
+# The sample corpus contains recordings of identifiable children.
+# It must not enter git history, a Docker image, or a hosted build.
+class recordings_/
+recordings/
+_frames/
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.avi
+*.wav
+*.m4a
+*.opus
+*.vtt
+*.srt
+# ...except deliberately small synthetic fixtures
+!tests/fixtures/*.vtt
+
+# ─── secrets ──────────────────────────────────────────────────────────────────
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+
+# ─── python ───────────────────────────────────────────────────────────────────
+__pycache__/
+*.py[cod]
+*.egg-info/
+.venv/
+venv/
+.pytest_cache/
+.ruff_cache/
+.mypy_cache/
+
+# ─── runtime artefacts ────────────────────────────────────────────────────────
+.jobs/
+outputs/
+*.log
+.DS_Store
+Thumbs.db

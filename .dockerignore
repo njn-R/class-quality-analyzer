@@ -1,0 +1,31 @@
+# Keep the confidential corpus out of the Docker build context.
+# Without this, `docker build .` ships ~2 GB of children's recordings.
+class recordings_/
+recordings/
+_frames/
+analysis/_frames/
+
+*.mp4
+*.mkv
+*.mov
+*.webm
+*.avi
+*.wav
+*.m4a
+*.opus
+*.vtt
+*.srt
+
+.git/
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.jobs/
+outputs/
+.env
+.env.*
+!.env.example
+.streamlit/secrets.toml
+*.log
