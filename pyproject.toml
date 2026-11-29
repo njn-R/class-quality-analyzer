@@ -10,3 +10,7 @@ target-version = "py312"
 [tool.ruff.lint]
 select = ["E", "F", "I", "UP", "B", "SIM"]
 ignore = ["E501", "UP042"]  # str+Enum is deliberate: explicit and py3.10-compatible
+
+[tool.ruff.lint.per-file-ignores]
+# FastAPI's dependency markers are function calls in defaults by design.
+"server/main.py" = ["B008"]
