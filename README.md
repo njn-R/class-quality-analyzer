@@ -3,8 +3,8 @@
 Assesses an 8x8 online class recording as **Poor · Average · Good · Excellent**, with
 every finding tied to a measurement or a timestamp.
 
-Built for the Humaniti AI 24-Hour Build Challenge. **Status: complete through
-Phase 7** — pipeline, rubric, judge, UI and evaluation all run.
+**Live: https://class-quality-analyzer.onrender.com** · built for the Humaniti AI
+24-Hour Build Challenge. Free tier — first load after idle takes about a minute.
 
 ---
 
@@ -182,23 +182,28 @@ docker run -p 8501:8501 --env-file .env class-quality
 
 ## Deploy to Render
 
-`render.yaml` is a Blueprint — point Render at the repo.
+Live at **https://class-quality-analyzer.onrender.com**, created from `render.yaml`
+as a Blueprint. Verified after deploy: health check green, judge key present, a real
+transcript analysed through the browser with model commentary and timestamped
+evidence.
 
 | Setting | Value |
 |---|---|
 | Runtime | Docker (`./Dockerfile`) — the native runtime has no ffmpeg |
 | Plan | `free` — 0.1 CPU / 512 MB |
+| Region | Singapore |
 | Health check | `/_stcore/health` |
 | Secrets | `OPENCODE_API_KEY`, `ELEVENLABS_API_KEY` — set in the dashboard, never in git |
 
 Two operational notes:
 
 - **The free tier sleeps after 15 minutes idle** and takes about a minute to wake.
-  Point a free pinger (cron-job.org, UptimeRobot) at `/_stcore/health` every 10
-  minutes during the assessment window. 750 free instance hours per month is roughly
-  one always-on service, so run exactly one.
+  `.github/workflows/keepalive.yml` pings `/_stcore/health` every 10 minutes so a
+  reviewer never meets a cold start. That consumes most of the 750 monthly free
+  instance hours, so run exactly one free service.
 - **0.1 CPU is the real constraint.** It is why video analysis samples keyframes
-  instead of frames, and why the transcript path is the one to demo.
+  instead of frames, why the transcript path is the one to demo, and why the job
+  runner polls from a Streamlit fragment rather than re-running the whole page.
 
 ---
 

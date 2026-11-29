@@ -12,7 +12,6 @@ to be trusted.
 
 from __future__ import annotations
 
-import time
 from pathlib import Path
 
 import streamlit as st
@@ -296,7 +295,16 @@ def render_inputs(cfg: Settings) -> None:
         st.session_state.pop("analysis", None)
 
 
+@st.fragment(run_every=2.0)
 def poll_job() -> None:
+    """Poll the job without re-running the whole page.
+
+    The first deployed version called `st.rerun()` every 0.6 s from the main
+    script. On a 0.1-CPU free instance that competes with the analysis itself, and
+    the observed effect was a status box frozen at 23 s for forty seconds while the
+    job had already finished. A fragment wakes only itself, on a slower timer, so
+    the report appears within a couple of seconds of being ready.
+    """
     job_id = st.session_state.get("job_id")
     if not job_id:
         return
@@ -306,27 +314,23 @@ def poll_job() -> None:
         st.session_state.pop("job_id", None)
         return
 
-    if job.status == "running" or job.status == "queued":
-        with st.status(f"{job.stage}…", expanded=True) as status:
-            st.write(f"Working on `{job.label}` — {job.elapsed_s:.0f}s elapsed.")
-            st.caption(
-                "Analysis runs in the background so the page stays responsive. "
-                "A 45-minute recording takes roughly 20-40 seconds."
-            )
-            status.update(label=f"{job.stage}…")
-        time.sleep(0.6)
-        st.rerun()
+    if job.finished:
+        if job.status == "failed":
+            st.error(f"Analysis failed: {job.error}")
+            st.session_state.pop("job_id", None)
+        else:
+            st.session_state["analysis"] = job.result
+            st.session_state.pop("job_id", None)
+        st.rerun(scope="app")
         return
 
-    if job.status == "failed":
-        st.error(f"Analysis failed: {job.error}")
-        st.session_state.pop("job_id", None)
-        return
-
-    if job.status == "done" and isinstance(job.result, Analysis):
-        st.session_state["analysis"] = job.result
-        st.session_state.pop("job_id", None)
-        st.rerun()
+    with st.status(f"{job.stage}…", expanded=True) as status:
+        st.write(f"Working on `{job.label}` — {job.elapsed_s:.0f}s elapsed.")
+        st.caption(
+            "Analysis runs in the background so the page stays responsive. "
+            "A 45-minute recording takes roughly 20-40 seconds."
+        )
+        status.update(label=f"{job.stage}…")
 
 
 # ─────────────────────────────────────────────────────────────────────────────

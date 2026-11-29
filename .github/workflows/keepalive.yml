@@ -1,0 +1,34 @@
+# Keep the free instance warm.
+#
+# Render's free plan spins a service down after 15 minutes without a request, and
+# the next request pays a ~60 s cold start. That is unacceptable during an
+# assessment window, so this pings the Streamlit health endpoint every 10 minutes.
+#
+# Trade-off, stated rather than hidden: the free plan allows 750 instance hours a
+# month, which is roughly one always-on service. Running this keeps the service at
+# the edge of that allowance, so keep exactly one free service on the workspace and
+# delete this workflow once the assessment is over.
+name: keep-alive
+
+on:
+  schedule:
+    - cron: "*/10 * * * *"
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    steps:
+      - name: Ping the health endpoint
+        run: |
+          url="https://class-quality-analyzer.onrender.com/_stcore/health"
+          for attempt in 1 2 3; do
+            if curl -fsS --max-time 90 "$url"; then
+              echo "alive on attempt $attempt"
+              exit 0
+            fi
+            sleep 20
+          done
+          echo "health endpoint did not answer" >&2
+          exit 1
