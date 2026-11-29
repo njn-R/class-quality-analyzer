@@ -48,6 +48,7 @@ class Settings:
     llm_reasoning_effort: str = "high"
     sample_minutes: int = 20
     max_upload_mb: int = 600
+    app_password: str | None = None
 
     @classmethod
     def from_env(cls) -> Settings:
@@ -60,6 +61,7 @@ class Settings:
             llm_reasoning_effort=os.getenv("LLM_REASONING_EFFORT") or "high",
             sample_minutes=_int(os.getenv("SAMPLE_MINUTES"), 20, minimum=1),
             max_upload_mb=_int(os.getenv("MAX_UPLOAD_MB"), 600, minimum=1),
+            app_password=os.getenv("APP_PASSWORD") or None,
         )
 
     @property
@@ -74,6 +76,15 @@ class Settings:
     @property
     def llm_configured(self) -> bool:
         return bool(self.opencode_api_key)
+
+    @property
+    def gate_enabled(self) -> bool:
+        """True when this instance asks for a password before doing any work.
+
+        Unset locally so a checkout stays open on localhost; set on the public
+        deployment so a stranger cannot spend the judge budget.
+        """
+        return bool(self.app_password)
 
     @property
     def offline_only(self) -> bool:

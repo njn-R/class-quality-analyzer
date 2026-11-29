@@ -14,8 +14,8 @@ from __future__ import annotations
 from functools import lru_cache
 from pathlib import Path
 
-from fastapi import FastAPI, File, Form, HTTPException, UploadFile
-from fastapi.responses import HTMLResponse
+from fastapi import FastAPI, File, Form, HTTPException, Request, UploadFile
+from fastapi.responses import HTMLResponse, JSONResponse, RedirectResponse
 from fastapi.staticfiles import StaticFiles
 
 from src import __version__
@@ -23,10 +23,16 @@ from src.config import Settings
 from src.jobs import JobStore
 from src.service import analyse
 
+from . import auth
 from .payload import build_payload
 
 ROOT = Path(__file__).resolve().parent.parent
 DIST = ROOT / "web" / "dist"
+
+#: Reachable without a cookie: the login form, and the health check Render polls.
+#: A health check carries no cookies, so gating it would make every deploy look
+#: unhealthy and the keep-alive workflow would fail.
+PUBLIC_PATHS = {"/login", "/api/health"}
 
 app = FastAPI(title="Class Quality Analyser", version=__version__, docs_url="/api/docs", openapi_url="/api/openapi.json")
 jobs = JobStore()
@@ -44,6 +50,89 @@ def settings() -> Settings:
     return Settings.from_env()
 
 
+def _is_https(request: Request) -> bool:
+    """Render terminates TLS and forwards the original scheme."""
+    forwarded = request.headers.get("x-forwarded-proto", "")
+    return request.url.scheme == "https" or forwarded.split(",")[0].strip() == "https"
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Access
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+@app.middleware("http")
+async def require_password(request: Request, call_next):
+    """Gate every route but the login form and the health check.
+
+    Off when `APP_PASSWORD` is unset, so local development needs no ceremony.
+    """
+    cfg = settings()
+    if not cfg.gate_enabled or request.url.path in PUBLIC_PATHS:
+        return await call_next(request)
+
+    password = cfg.app_password or ""
+    if auth.token_valid(request.cookies.get(auth.COOKIE_NAME), password):
+        return await call_next(request)
+
+    # A link carrying ?k=... authorises the visitor and then strips the secret from
+    # the address bar, so it cannot end up in a screenshot or a forwarded URL. The
+    # cookie keeps them in for the rest of the session.
+    key = request.query_params.get("k")
+    if request.method == "GET" and auth.check_password(key or "", password):
+        response = RedirectResponse(
+            str(request.url.remove_query_params("k")), status_code=303
+        )
+        auth.set_cookie(response, password, secure=_is_https(request))
+        return response
+
+    if request.url.path.startswith("/api/"):
+        return JSONResponse({"detail": "Password required."}, status_code=401)
+    return HTMLResponse(auth.login_page())
+
+
+@app.get("/login", response_class=HTMLResponse)
+def login_form(request: Request):
+    cfg = settings()
+    if not cfg.gate_enabled or auth.token_valid(
+        request.cookies.get(auth.COOKIE_NAME), cfg.app_password or ""
+    ):
+        return RedirectResponse("/", status_code=303)
+    return HTMLResponse(auth.login_page())
+
+
+@app.post("/login")
+def login(request: Request, password: str = Form(default="")):
+    cfg = settings()
+    if not cfg.gate_enabled:
+        return RedirectResponse("/", status_code=303)
+
+    address = request.client.host if request.client else "unknown"
+    if auth.throttled(address):
+        return HTMLResponse(
+            auth.login_page("Too many attempts. Wait ten minutes and try again."),
+            status_code=429,
+        )
+
+    if not auth.check_password(password, cfg.app_password or ""):
+        auth.record_failure(address)
+        return HTMLResponse(
+            auth.login_page("That password is not correct."), status_code=401
+        )
+
+    auth.clear_failures(address)
+    response = RedirectResponse("/", status_code=303)
+    auth.set_cookie(response, cfg.app_password or "", secure=_is_https(request))
+    return response
+
+
+@app.post("/logout")
+def logout():
+    response = RedirectResponse("/login", status_code=303)
+    response.delete_cookie(auth.COOKIE_NAME, path="/")
+    return response
+
+
 # ─────────────────────────────────────────────────────────────────────────────
 # API
 # ─────────────────────────────────────────────────────────────────────────────
@@ -57,6 +146,7 @@ def health() -> dict[str, object]:
         "version": __version__,
         "judge": cfg.llm_configured,
         "asr": cfg.asr_available,
+        "gate": cfg.gate_enabled,
     }
 
 

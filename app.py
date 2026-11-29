@@ -12,6 +12,7 @@ to be trusted.
 
 from __future__ import annotations
 
+import hmac
 from pathlib import Path
 
 import streamlit as st
@@ -52,6 +53,45 @@ def settings() -> Settings:
 @st.cache_resource
 def jobs() -> JobStore:
     return JobStore()
+
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Access
+# ─────────────────────────────────────────────────────────────────────────────
+
+
+def _authorise(cfg: Settings) -> bool:
+    """Return True when the visitor may use the app.
+
+    Mirrors `server.auth`: same `APP_PASSWORD`, same `?k=` link behaviour. Streamlit
+    cannot set a cookie, so the pass lives in session state — it survives reruns
+    but not a reload, which is fine for a local fallback.
+    """
+    if not cfg.gate_enabled:
+        return True
+    if st.session_state.get("_authorised"):
+        return True
+
+    token = st.query_params.get("k")
+    password = cfg.app_password or ""
+    if token and hmac.compare_digest(str(token).encode(), password.encode()):
+        st.session_state["_authorised"] = True
+        st.query_params.clear()
+        st.rerun()
+
+    st.title("Class Quality Analyser")
+    st.caption(
+        "This deployment is shared privately. Enter the password from your review brief."
+    )
+    with st.form("gate"):
+        entered = st.text_input("Password", type="password")
+        submitted = st.form_submit_button("Enter", type="primary")
+    if submitted:
+        if entered and hmac.compare_digest(entered.encode(), password.encode()):
+            st.session_state["_authorised"] = True
+            st.rerun()
+        st.error("That password is not correct.")
+    return False
 
 
 # ─────────────────────────────────────────────────────────────────────────────
@@ -371,6 +411,8 @@ def render_rubric_overview() -> None:
 
 def main() -> None:
     cfg = settings()
+    if not _authorise(cfg):
+        return
     window, with_video = render_sidebar(cfg)
     st.session_state["_controls"] = (window, with_video)
 

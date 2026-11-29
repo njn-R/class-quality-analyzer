@@ -15,6 +15,10 @@ services:
     healthCheckPath: /api/health
     autoDeploy: true
     envVars:
+      # Password gate. Set it in the dashboard (sync: false) and share it with
+      # reviewers separately from the link. Unset = the deployment is open.
+      - key: APP_PASSWORD
+        sync: false
       # Kill switch. "false" means no audio ever leaves the instance.
       - key: ASR_ENABLED
         value: "false"

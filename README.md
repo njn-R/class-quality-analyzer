@@ -202,7 +202,7 @@ Tests, and a re-run of the evaluation without needing the corpus:
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                                   # 108 tests
+python -m pytest                                   # 121 tests
 python -m src.evaluate --features eval/features     # writes eval/REPORT.md
 ```
 
@@ -236,7 +236,28 @@ evidence.
 | Plan | `free` — 0.1 CPU / 512 MB |
 | Region | Singapore |
 | Health check | `/api/health` |
+| Access | `APP_PASSWORD` gate — set in the dashboard, shared with reviewers separately |
 | Secrets | `OPENCODE_API_KEY`, `ELEVENLABS_API_KEY` — set in the dashboard, never in git |
+
+**The gate.** Every analysis makes a paid model call, so the deployment asks for a
+password before it will accept an upload. `APP_PASSWORD` unset means the app is open,
+which is what localhost wants; set, it is a signed `HttpOnly` cookie valid for twelve
+hours, and a `?k=<password>` link authorises once and then strips itself from the
+address bar. Ten wrong guesses per address per ten minutes are throttled, and
+rotating the password invalidates every issued cookie. `/api/health` and `/login`
+stay reachable so Render's health check and the keep-alive workflow keep working.
+
+The password is shared in the submission text, never in this README: this repository
+is public, so a password here would not be a gate at all. The gate is a deterrent
+against crawlers; the spend limit on the API key is what actually bounds the bill.
+
+**Cost.** Console is prepaid, so the balance is already a hard ceiling: paid requests
+fail with HTTP 402 when the credit runs out. On top of that, a monthly budget
+(Console → Controls → Add policy → Budget rule) turns the ceiling into an HTTP 429 at
+the cap. The deployment should use its own service-account key with its own small
+budget, so a runaway site cannot spend the allowance used for development. At the cap
+the judge call fails and the report falls back to measured scores — the product still
+works, it just loses the prose.
 
 Two operational notes:
 
@@ -297,7 +318,7 @@ src/evaluate.py        confusion matrix and error analysis
 eval/features/         12 cached feature sets (no text, no names)
 eval/REPORT.md         the measured results
 prompts/judge_v1.md    versioned prompt
-tests/                 108 tests
+tests/                 121 tests
 ```
 
 ## Documentation

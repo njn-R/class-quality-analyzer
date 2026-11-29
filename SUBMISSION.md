@@ -36,8 +36,9 @@
 
 ## Demo script (90 seconds)
 
-1. Open the URL. If the free instance is asleep the first load may take ~60 s; the
-   keep-alive workflow normally prevents that.
+1. Open the URL — the password accompanies this submission and is deliberately not
+   in the repository. If the free instance is asleep the first load may take ~60 s;
+   the keep-alive workflow normally prevents that.
 2. Upload `B472 intermediate -transcript-1.1.vtt`. Scoring takes 1–2 s with no
    network call; the workspace shows the stages while a background job runs.
 3. The dashboard gives the band and score, then the composition bar: which weighted
@@ -67,7 +68,7 @@ confident, wrong "Poor".
 | Public repo | this repository |
 | AI interaction history | `prompts/`, `DECISIONS.md`, `PLAN.md`, and the commit history |
 | 300-word note | above |
-| Test suite | `tests/` — 108 tests, no network |
+| Test suite | `tests/` — 121 tests, no network |
 | Evaluation | `eval/REPORT.md`, reproducible from `eval/features/` |
 | Privacy statement | `README.md` and the workspace's own panel |
 
