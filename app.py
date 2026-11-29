@@ -122,6 +122,13 @@ def verdict_card(report: Report) -> None:
 
 
 def constraint_banners(report: Report) -> None:
+    if report.score_adjustment:
+        # The clamp is visible or it is not honest. The model may move the score by
+        # up to ten points, and the page has to say when it did.
+        st.caption(
+            f"Measured {report.computed_score:.1f}; the model moved this by "
+            f"{report.score_adjustment:+d} point(s): {report.adjustment_reason}"
+        )
     if report.score_cap is not None:
         st.error(f"**Capped at {report.score_cap:.0f}.** {report.cap_reason}")
     if report.score_floor is not None:
