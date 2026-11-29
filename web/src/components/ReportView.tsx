@@ -86,19 +86,19 @@ export function ReportView({
         </div>
 
         {report.score_cap !== null && (
-          <p className="mt-4 border-l-2 border-[#B91C1C] pl-3 text-xs leading-relaxed text-[#991B1B]">
+          <p className="mt-4 border-l-2 border-[#EFA9BF] pl-3 text-xs leading-relaxed text-[#8B1E3F]">
             <span className="font-semibold">Capped at {report.score_cap.toFixed(0)}.</span>{" "}
             {report.cap_reason}
           </p>
         )}
         {report.score_floor !== null && (
-          <p className="mt-2 border-l-2 border-[#C2410C] pl-3 text-xs leading-relaxed text-[#9A3412]">
+          <p className="mt-2 border-l-2 border-[#EAD37A] pl-3 text-xs leading-relaxed text-[#6B4E0E]">
             <span className="font-semibold">Held at {report.score_floor.toFixed(0)}.</span>{" "}
             {report.floor_reason}
           </p>
         )}
         {report.score_adjustment !== 0 && (
-          <p className="mt-2 border-l-2 border-[#BE185D] pl-3 text-xs leading-relaxed text-[#9D174D]">
+          <p className="mt-2 border-l-2 border-[#C7AEE8] pl-3 text-xs leading-relaxed text-[#5B3A82]">
             <span className="font-semibold">
               Measured {report.computed_score.toFixed(1)}; the judge moved it{" "}
               {report.score_adjustment > 0 ? "+" : "−"}

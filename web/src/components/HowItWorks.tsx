@@ -88,7 +88,7 @@ export function PrivacyCard({ config }: { config: AppConfig | null }) {
           {rows.map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
               <dt className="text-zinc-600">{label}</dt>
-              <dd className={value.includes("ON") ? "text-[#991B1B]" : "text-zinc-400"}>{value}</dd>
+              <dd className={value.includes("ON") ? "text-[#8B1E3F]" : "text-zinc-400"}>{value}</dd>
             </div>
           ))}
         </dl>

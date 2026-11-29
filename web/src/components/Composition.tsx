@@ -47,7 +47,7 @@ export function Composition({
               <span
                 className="h-2 w-2 shrink-0 rounded-sm"
                 style={{
-                  background: item.assessed ? DIMENSION_COLOUR[item.key] : "#E5E7EB",
+                  background: item.assessed ? DIMENSION_COLOUR[item.key] : "#E2E6EC",
                 }}
               />
               <span className="truncate text-zinc-600">{DIMENSION_SHORT[item.key]}</span>

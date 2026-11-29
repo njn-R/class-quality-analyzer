@@ -104,7 +104,7 @@ export default function App() {
             className="flex items-center gap-2"
             onClick={() => setView("workspace")}
           >
-            <span className="grid h-7 w-7 place-items-center rounded-md bg-zinc-900 text-[11px] font-bold text-white">
+            <span className="grid h-7 w-7 place-items-center rounded-md bg-[#ADEBB3] text-[11px] font-bold text-[#14532D]">
               CQ
             </span>
             <span className="text-sm font-semibold tracking-tight">Class Quality</span>
@@ -128,14 +128,14 @@ export default function App() {
               className={cn(
                 "hidden font-normal sm:inline-flex",
                 config?.asr_available
-                  ? "border-[#F5B5B5] bg-[#FDEAEA] text-[#991B1B]"
-                  : "border-[#8EDB99] bg-[#ADEBB3] text-[#14532D]",
+                  ? "border-[#EFA9BF] bg-[#FDE7EE] text-[#8B1E3F]"
+                  : "border-[#8FDD9A] bg-[#ADEBB3] text-[#14532D]",
               )}
             >
               <span
                 className={cn(
                   "mr-1.5 h-1.5 w-1.5 rounded-full",
-                  config?.asr_available ? "bg-[#B91C1C]" : "bg-[#14532D]",
+                  config?.asr_available ? "bg-[#8B1E3F]" : "bg-[#14532D]",
                 )}
               />
               {config?.asr_available
@@ -211,7 +211,7 @@ function NavButton({
       className={cn(
         "border-b-2 pb-1 transition-colors",
         active
-          ? "border-zinc-900 font-semibold text-zinc-900"
+          ? "border-[#8FDD9A] font-semibold text-[#14532D]"
           : "border-transparent text-zinc-500 hover:text-zinc-800",
         disabled && "cursor-not-allowed opacity-40 hover:text-zinc-500",
       )}

@@ -11,7 +11,7 @@ import { cn } from "@/lib/utils";
 
 const MARK = {
   strength: { glyph: "▲", colour: "text-[#14532D]" },
-  weakness: { glyph: "▼", colour: "text-[#B91C1C]" },
+  weakness: { glyph: "▼", colour: "text-[#8B1E3F]" },
   neutral: { glyph: "•", colour: "text-zinc-400" },
 } as const;
 

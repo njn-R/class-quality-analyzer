@@ -41,10 +41,10 @@
   .hatched {
     background-image: repeating-linear-gradient(
       135deg,
-      #e5e7eb 0,
-      #e5e7eb 3px,
-      #f3f4f6 3px,
-      #f3f4f6 6px
+      #e2e6ec 0,
+      #e2e6ec 3px,
+      #f3f5f8 3px,
+      #f3f5f8 6px
     );
   }
 

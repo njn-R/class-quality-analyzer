@@ -5,37 +5,37 @@ export const BAND_STYLE: Record<
   { chip: string; solid: string; text: string; border: string }
 > = {
   excellent: {
-    chip: "border-[#8EDB99] bg-[#ADEBB3] text-[#14532D]",
+    chip: "border-[#8FDD9A] bg-[#ADEBB3] text-[#14532D]",
     solid: "bg-[#ADEBB3]",
     text: "text-[#14532D]",
-    border: "border-[#8EDB99]",
+    border: "border-[#8FDD9A]",
   },
   good: {
-    chip: "border-[#C3D2FA] bg-[#EDF2FF] text-[#1E3A8A]",
-    solid: "bg-[#1E40AF]",
-    text: "text-[#1E3A8A]",
-    border: "border-[#C3D2FA]",
+    chip: "border-[#86D6E8] bg-[#A9E7F5] text-[#0F4C5C]",
+    solid: "bg-[#A9E7F5]",
+    text: "text-[#0F4C5C]",
+    border: "border-[#86D6E8]",
   },
   average: {
-    chip: "border-[#F5CBA7] bg-[#FDF1E5] text-[#9A3412]",
-    solid: "bg-[#C2410C]",
-    text: "text-[#9A3412]",
-    border: "border-[#F5CBA7]",
+    chip: "border-[#EAD37A] bg-[#FBEAA5] text-[#6B4E0E]",
+    solid: "bg-[#FBEAA5]",
+    text: "text-[#6B4E0E]",
+    border: "border-[#EAD37A]",
   },
   poor: {
-    chip: "border-[#F5B5B5] bg-[#FDEAEA] text-[#991B1B]",
-    solid: "bg-[#B91C1C]",
-    text: "text-[#991B1B]",
-    border: "border-[#F5B5B5]",
+    chip: "border-[#EFA9BF] bg-[#F7C4D4] text-[#8B1E3F]",
+    solid: "bg-[#F7C4D4]",
+    text: "text-[#8B1E3F]",
+    border: "border-[#EFA9BF]",
   },
 };
 
 export const DIMENSION_COLOUR: Record<DimensionKey, string> = {
   participation: "#ADEBB3",
-  instruction: "#1E40AF",
-  rapport: "#BE185D",
-  delivery: "#C2410C",
-  technical: "#374151",
+  instruction: "#A9E7F5",
+  rapport: "#DCC9F2",
+  delivery: "#FFD9B8",
+  technical: "#C9D2DE",
 };
 
 export const DIMENSION_SHORT: Record<DimensionKey, string> = {

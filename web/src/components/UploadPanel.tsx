@@ -110,20 +110,20 @@ export function UploadPanel({
             onClick={() => setWithVideo((value) => !value)}
             className={cn(
               "inline-flex h-5 w-9 items-center rounded-full p-0.5 transition-colors",
-              withVideo ? "bg-zinc-900" : "bg-zinc-300",
+              withVideo ? "bg-[#ADEBB3]" : "bg-zinc-300",
             )}
           >
             <span
               className={cn(
-                "h-4 w-4 rounded-full bg-white shadow transition-transform",
-                withVideo && "translate-x-4",
+                "h-4 w-4 rounded-full shadow transition-transform",
+                withVideo ? "translate-x-4 bg-[#14532D]" : "bg-white",
               )}
             />
           </button>
         </div>
 
         {error && (
-          <p className="rounded-md border border-[#F5B5B5] bg-[#FDEAEA] px-3 py-2 text-xs leading-relaxed text-[#991B1B]">
+          <p className="rounded-md border border-[#EFA9BF] bg-[#FDE7EE] px-3 py-2 text-xs leading-relaxed text-[#8B1E3F]">
             {error}
           </p>
         )}
