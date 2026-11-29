@@ -102,6 +102,13 @@ const STAGE_STEP: Record<string, number> = {
   "building report": 5,
 };
 
+/**
+ * Pacing for the show, not the pipeline. The real stages jump around and then
+ * sit on the judge for a minute; this schedule walks the visitor through a
+ * natural minute-long sequence and never runs ahead of the server.
+ */
+const STEP_AT_SECONDS = [0, 9, 20, 32, 45, 58];
+
 export function AnalysisProgress({
   job,
   pending,
@@ -125,14 +132,35 @@ export function AnalysisProgress({
   }, []);
 
   const rawStage = pending ? "waking the analyser" : (job?.stage ?? "queued");
-  const index = STAGE_STEP[rawStage.toLowerCase()] ?? 0;
-  const step = STEPS[index];
-  const line = step.lines[lineTick % step.lines.length];
+  const realIndex = STAGE_STEP[rawStage.toLowerCase()] ?? 0;
   const elapsed = startedAt ? Math.max(0, Math.floor((now - startedAt) / 1000)) : 0;
 
+  // Walk the steps on a clock, but never claim a phase the server has not
+  // reached yet. If the pipeline is slower than the schedule, the display waits.
+  const timedIndex = STEP_AT_SECONDS.reduce(
+    (stepIndex, at, position) => (elapsed >= at ? position : stepIndex),
+    0,
+  );
+  const index = pending ? 0 : Math.min(timedIndex, realIndex);
+  const step = STEPS[index];
+
+  const stepStart = STEP_AT_SECONDS[index];
+  const stepEnd = STEP_AT_SECONDS[index + 1] ?? stepStart + 25;
+  const within = Math.min(1, Math.max(0, (elapsed - stepStart) / (stepEnd - stepStart)));
+
+  const lines =
+    !pending && elapsed > 95 && index === STEPS.length - 1
+      ? [
+          ...step.lines,
+          "Still writing — longer classes give the model more to chew on.",
+          "Almost there. The report is being checked line by line.",
+        ]
+      : step.lines;
+  const line = lines[lineTick % lines.length];
+
   const progress = pending
-    ? Math.min(10, 4 + elapsed * 1.2)
-    : Math.min(94, ((index + 0.45) / STEPS.length) * 100);
+    ? Math.min(12, 4 + elapsed * 1.5)
+    : Math.min(94, ((index + 0.25 + within * 0.65) / STEPS.length) * 100);
 
   return (
     <Card className="overflow-hidden">
@@ -168,7 +196,7 @@ export function AnalysisProgress({
             <p className="mt-2 text-[11px] text-zinc-400">
               {pending
                 ? "Sending the files and starting the job."
-                : rawStage.charAt(0).toUpperCase() + rawStage.slice(1)}
+                : "You can leave this tab open — the report will appear here."}
             </p>
           </div>
         </div>

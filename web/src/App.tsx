@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from "react";
+import { useEffect, useRef, useState, type ReactNode } from "react";
 
 import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { Dashboard } from "@/components/Dashboard";
@@ -12,6 +12,13 @@ import { cn } from "@/lib/utils";
 
 type View = "workspace" | "report";
 
+/**
+ * The phase show is paced over a minute. Fast runs would otherwise land on the
+ * result while the visitor is still on phase two, so hold the reveal until the
+ * sequence has had a chance to play out.
+ */
+const MIN_SHOW_MS = 60_000;
+
 export default function App() {
   const [config, setConfig] = useState<AppConfig | null>(null);
   const [view, setView] = useState<View>("workspace");
@@ -21,6 +28,7 @@ export default function App() {
   const [error, setError] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
   const [startedAt, setStartedAt] = useState<number | null>(null);
+  const startedAtRef = useRef<number | null>(null);
 
   useEffect(() => {
     getConfig()
@@ -43,10 +51,19 @@ export default function App() {
         if (status.status === "done") {
           const payload = await getReport(jobId);
           if (cancelled) return;
+
+          const started = startedAtRef.current;
+          const remaining = started ? MIN_SHOW_MS - (Date.now() - started) : 0;
+          if (remaining > 0) {
+            await new Promise((resolve) => window.setTimeout(resolve, remaining));
+            if (cancelled) return;
+          }
+
           setResult(payload);
           setJob(null);
           setJobId(null);
           setStartedAt(null);
+          startedAtRef.current = null;
           setView("workspace");
           return;
         }
@@ -55,6 +72,7 @@ export default function App() {
           setJob(null);
           setJobId(null);
           setStartedAt(null);
+          startedAtRef.current = null;
           return;
         }
         timer = window.setTimeout(tick, 1500);
@@ -64,6 +82,7 @@ export default function App() {
         setJob(null);
         setJobId(null);
         setStartedAt(null);
+        startedAtRef.current = null;
       }
     };
 
@@ -78,8 +97,10 @@ export default function App() {
     setError(null);
     setResult(null);
     setView("workspace");
+    const now = Date.now();
+    startedAtRef.current = now;
+    setStartedAt(now);
     setPending(true);
-    setStartedAt(Date.now());
     try {
       const status = await createAnalysis(input);
       setJob(status);
@@ -87,6 +108,7 @@ export default function App() {
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Upload failed.");
       setStartedAt(null);
+      startedAtRef.current = null;
     } finally {
       setPending(false);
     }
