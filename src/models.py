@@ -23,7 +23,7 @@ from __future__ import annotations
 
 from datetime import UTC, datetime
 from enum import Enum
-from typing import Literal
+from typing import Annotated, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, computed_field, model_validator
 
@@ -326,37 +326,37 @@ class FeatureSet(BaseModel):
 # ─────────────────────────────────────────────────────────────────────────────
 
 
-class Evidence(BaseModel):
-    """One verifiable anchor. Either a measured metric, or a timestamped quote.
-
-    There is no unanchored variant. If the judge cannot point at a number we
-    measured or a moment in the transcript, it has nothing to say.
-    """
+class MetricEvidence(BaseModel):
+    """A measured value, named exactly as it appears in the evidence pack."""
 
     model_config = ConfigDict(extra="forbid")
 
-    kind: Literal["metric", "quote"]
+    kind: Literal["metric"]
     text: str = Field(min_length=1, max_length=400)
+    #: Feature name as it appears in `SpeechFeatures`/`VideoFeatures`, prefixed
+    #: by its section: ``speech.cues_per_min``.
+    metric: str = Field(min_length=3, max_length=60)
+    value: float
 
-    #: Seconds from the start of the analysed window, for quotes.
-    timestamp_s: float | None = Field(default=None, ge=0)
-    #: Feature name as it appears in `SpeechFeatures`/`VideoFeatures`, for metrics.
-    metric: str | None = Field(default=None, max_length=60)
-    value: float | None = None
 
-    @model_validator(mode="after")
-    def _anchored(self) -> Evidence:
-        if self.kind == "metric":
-            if self.metric is None or self.value is None:
-                raise ValueError("metric evidence requires both `metric` and `value`")
-            if self.timestamp_s is not None:
-                raise ValueError("metric evidence should not carry a timestamp")
-        else:
-            if self.timestamp_s is None:
-                raise ValueError(
-                    "quote evidence requires `timestamp_s`; an unanchored quote is not evidence"
-                )
-        return self
+class QuoteEvidence(BaseModel):
+    """A verbatim moment in the transcript, located in seconds."""
+
+    model_config = ConfigDict(extra="forbid")
+
+    kind: Literal["quote"]
+    text: str = Field(min_length=1, max_length=400)
+    #: Seconds from the start of the analysed window.
+    timestamp_s: float = Field(ge=0)
+
+
+#: One verifiable anchor. A discriminated union, not one class with optional
+#: fields, because the first live model call returned
+#: ``{"kind": "metric", "text": "speech.student_talk_ratio = 0.32"}`` — a metric
+#: citation with no metric name and no value. With optional fields that shape was
+#: representable; with a union it is not, and the JSON schema handed to the API
+#: says so before the model writes anything.
+Evidence = Annotated[MetricEvidence | QuoteEvidence, Field(discriminator="kind")]
 
 
 class Observation(BaseModel):

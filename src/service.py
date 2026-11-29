@@ -72,7 +72,7 @@ def analyse(
             window_min=window_min,
                 source="srt" if suffix == ".srt" else "vtt",
         )
-        turns = assign_roles(parse_transcript(data, suffix=suffix))
+        turns = _windowed(data, suffix, features)
         return _finish(features, turns, settings, say)
 
     if suffix not in MEDIA_SUFFIXES:
@@ -106,7 +106,27 @@ def analyse(
         if transcript_bytes is not None
         else []
     )
+    turns = _windowed_turns(turns, features)
     return _finish(features, turns, settings, say)
+
+
+def _windowed(data: bytes, suffix: str, features: FeatureSet) -> list[SpeakerTurn]:
+    turns = assign_roles(parse_transcript(data, suffix=suffix))
+    return _windowed_turns(turns, features)
+
+
+def _windowed_turns(turns: list[SpeakerTurn], features: FeatureSet) -> list[SpeakerTurn]:
+    """Clip the transcript to the analysed window before anyone reads it.
+
+    The first live judge call quoted a moment at 3342 s — 55 minutes in — while
+    the features described only the first 20. The excerpts and the measurements
+    must come from the same minutes, or the report compares two different classes
+    and timestamps point at footage the report never analysed.
+    """
+    from src.pipeline import truncate_turns
+
+    window = features.window_min or features.duration_min
+    return truncate_turns(turns, window) if window else turns
 
 
 def _from_media_with(

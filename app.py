@@ -229,7 +229,7 @@ def render_report(analysis: Analysis) -> None:
 
     st.download_button(
         "Download report (Markdown)",
-        data=render_markdown(report).encode("utf-8"),
+        data=render_markdown(report, unassessed_dimensions=unassessed(analysis.features)).encode("utf-8"),
         file_name=f"{Path(report.recording_id).stem or 'class'}-quality.md",
         mime="text/markdown",
     )

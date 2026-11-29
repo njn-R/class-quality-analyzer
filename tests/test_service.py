@@ -16,6 +16,7 @@ from src.ingest import find_sibling_transcript, guard_upload
 from src.jobs import JobStore
 from src.models import Band
 from src.report import render_markdown
+from src.rubric import unassessed
 from src.service import Analysis, analyse
 
 VTT = """WEBVTT
@@ -152,3 +153,45 @@ def test_no_transcript_returns_none(tmp_path: Path) -> None:
     media = tmp_path / "lonely.mp4"
     media.write_bytes(b"x")
     assert find_sibling_transcript(media) is None
+
+
+
+# ── window alignment ────────────────────────────────────────────────────────
+
+
+def _long_vtt(minutes: int = 40) -> bytes:
+    lines = ["WEBVTT", ""]
+    for minute in range(minutes):
+        start = minute * 60
+        end = start + 20
+        lines.append(str(minute + 1))
+        lines.append(
+            f"00:{start // 60:02d}:{start % 60:02d}.000 --> "
+            f"00:{end // 60:02d}:{end % 60:02d}.000"
+        )
+        lines.append("Teacher: let us look at the next position on the board together")
+        lines.append("")
+    return "\n".join(lines).encode("utf-8")
+
+
+
+def test_excerpts_never_come_from_outside_the_analysed_window() -> None:
+    # The first live judge run quoted 55 minutes into a 20-minute window, because
+    # the excerpt selector was handed the full transcript while the features
+    # described only the opening. A timestamp outside the window points at
+    # footage the report never analysed.
+    result = analyse(
+        "long.vtt", _long_vtt(), settings=Settings(), window_min=5, progress=None
+    )
+    window_s = 5 * 60
+    assert result.turns
+    assert max(turn.start_s for turn in result.turns) < window_s
+    assert result.pack is not None
+    assert all(item["t"] < window_s for item in result.pack["excerpts"])
+
+
+
+def test_markdown_says_not_assessed_instead_of_printing_a_fifty() -> None:
+    result = analyse("class.vtt", VTT.encode("utf-8"), settings=Settings(), window_min=None)
+    text = render_markdown(result.report, unassessed_dimensions=unassessed(result.features))
+    assert "not assessed" in text

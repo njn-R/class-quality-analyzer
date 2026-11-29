@@ -261,3 +261,52 @@ the exact behaviour the dimension exists to detect.
 **Cost:** a class that asks many genuinely open questions very quickly scores lower
 than its question count suggests. Accepted; the alternative was a metric that could
 be gamed by volume.
+
+---
+
+## 17. Send the schema, and check citations against the pack
+
+**Decision:** the judge is called with a strict JSON schema generated from
+`JudgeOutput`, and every citation is verified against the evidence pack that was
+sent — a metric must have been measured at approximately that value, a quote must
+appear in an excerpt.
+
+**Why:** the first keyed run used JSON mode and a prose description of the contract.
+The model returned `comment` instead of `detail`, omitted `title`, and emitted its
+evidence as one sentence (`speech.student_talk_ratio=0.3221; quote at 1191.8...`).
+The validator correctly dropped all four observations and the report fell back to
+measured scores. The fallback worked; the product produced no commentary.
+
+A second probe showed the model happily returning
+`{"kind": "metric", "text": "speech.student_talk_ratio = 0.32"}` — a metric citation
+with no metric name and no value. `Evidence` had optional fields, so that shape was
+representable. Two structural fixes followed:
+
+- `Evidence` is now a discriminated union of `MetricEvidence` and `QuoteEvidence`, so
+  an incomplete citation cannot be parsed at all, and the schema tells the model so.
+- `parse_output` checks citations against the pack, which is stronger than
+  type-checking. A quote at 19:51 that appeared in no excerpt was caught this way.
+
+**Cost:** a paraphrased quote is dropped rather than accepted, which occasionally
+loses a fair observation. That is the right direction: the alternative is a report
+that quotes a child saying something they did not say.
+
+---
+
+## 18. Excerpts and measurements must cover the same minutes
+
+**Decision:** the transcript handed to the judge is clipped to the analysed window
+before excerpts are chosen.
+
+**Why:** a live run analysed the first 20 minutes of a 56-minute class but drew its
+excerpts from the whole file, so the report quoted 55:43 while the numbers described
+the opening. The model noticed before we did — it wrote that "the only transcript
+excerpt supplied is the final ~28 seconds" and declined to comment on the lesson.
+
+Two clocks in one report is a correctness bug, not a style issue: a timestamp is a
+pointer, and pointing a reader at footage the analysis never covered destroys the
+property the whole product rests on.
+
+**Cost:** the closing-minutes heuristic now lands on the end of the window rather
+than the end of the lesson. That is the honest endpoint for a windowed analysis, and
+the report states the window length.

@@ -13,9 +13,11 @@ from __future__ import annotations
 
 from src.judge import EVIDENCE_PACK_VERSION, limitations_for
 from src.models import (
+    Dimension,
     Evidence,
     FeatureSet,
     JudgeOutput,
+    MetricEvidence,
     Observation,
     Report,
 )
@@ -57,7 +59,7 @@ def template_report(features: FeatureSet, grade_result: Grade | None = None) -> 
             dimension=dimension.dimension,
             direction=direction,
             evidence=[
-                Evidence(
+                MetricEvidence(
                     kind="metric",
                     text=f"{dimension.dimension.title} sub-score",
                     metric=f"dimension.{dimension.dimension.value}",
@@ -132,8 +134,9 @@ def build_report(
     )
 
 
-def render_markdown(report: Report) -> str:
+def render_markdown(report: Report, *, unassessed_dimensions: set[Dimension] | None = None) -> str:
     """The report as shareable text, for the UI's download button."""
+    skipped = unassessed_dimensions or set()
     lines: list[str] = [
         f"# Class quality: {report.verdict}",
         "",
@@ -150,6 +153,9 @@ def render_markdown(report: Report) -> str:
     ]
 
     for item in sorted(report.dimensions, key=lambda d: d.score):
+        if item.dimension in skipped:
+            lines.append(f"| {item.dimension.title} | not assessed | {item.weight:.0f} |")
+            continue
         lines.append(f"| {item.dimension.title} | {item.score:.0f} | {item.weight:.0f} |")
 
     if report.observations:

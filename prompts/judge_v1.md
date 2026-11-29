@@ -26,34 +26,74 @@ language a teacher and their manager would both accept.
 
 Rules:
 
-1. Every observation must cite evidence. Evidence is either a metric (the feature
-   name and its exact value, as supplied) or a verbatim quote from the transcript
-   with its timestamp in seconds. There is no third kind of evidence. An
-   observation you cannot ground this way must be omitted, not softened.
+1. Every observation must cite evidence, and evidence is a **list of objects**. Each
+   object is either
 
-2. Return `score_adjustment` as an integer in -10..+10. It is your disagreement
+   {"kind": "metric", "metric": "speech.cues_per_min", "value": 17.55, "text": "what it shows"}
+
+   or
+
+   {"kind": "quote", "timestamp_s": 1183.3, "text": "verbatim words from an excerpt"}
+
+   A metric name must exist in the pack and carry the measured value; a quote must
+   be copied word for word from an excerpt. Anything else is discarded before a
+   reader sees it, so omit what you cannot ground.
+
+2. Each observation also needs `title`, `detail` (at least one sentence), `dimension`
+   (participation, instruction, rapport, delivery, technical) and `direction`
+   (strength, weakness, neutral).
+
+3. Return `score_adjustment` as an integer in -10..+10. It is your disagreement
    with the computed score, in points. If it is not zero, `adjustment_reason` must
    name a concrete transcript-level cause that the measured features cannot see —
    for example, a structured recap in the final minutes, or an activity that is
    clearly constructive but not reflected in turn counts. "It felt better than
    the number" is not a reason.
 
-3. Prefer four sharp observations to eight vague ones. Name the specific moment or
+4. Prefer four sharp observations to eight vague ones. Name the specific moment or
    the specific number. "Students were engaged" is not an observation.
 
-4. If `transcript_confidence` is "low", state plainly which conclusions are not
+5. If a dimension has `assessed: false`, say so and draw no conclusion about it.
+   Null is not zero: it means this input could not measure it.
+
+6. If `transcript_confidence` is "low", state plainly which conclusions are not
    supported. A confident wrong answer is worse than an explicit gap.
 
-5. Be specific about what a class did well. A report that is only criticism is not
+7. Be specific about what a class did well. A report that is only criticism is not
    usable by the person being assessed, and it is also less accurate: strengths
    are evidence about teaching too.
 
-6. Do not infer identity, age, gender, ethnicity, disability, or emotional state
+8. Do not infer identity, age, gender, ethnicity, disability, or emotional state
    of any participant. Do not comment on individual children by name. Describe
    patterns in the class, not the character of the people in it.
 
-7. Return JSON only. No prose outside the object.
+9. Return JSON only. No prose outside the object. Do not restate `score` or `band`:
+   they are computed and are not yours to set.
 ```
+
+---
+
+## Why the schema is sent, not described
+
+The first keyed run used JSON mode plus a prose description. The model returned
+`comment` instead of `detail`, no `title`, and evidence as a **single string**
+(`"speech.student_talk_ratio=0.3221; quote at 1191.8..."`). All four observations
+were correctly dropped, and the report fell back to measured scores.
+
+Two changes came out of that run:
+
+- `call_judge` now sends `response_format: {"type": "json_schema", "strict": true}`
+  built from `src.models.JudgeOutput`, with a `json_object` fallback for gateways
+  that reject schema mode.
+- `Evidence` became a **discriminated union** (`MetricEvidence | QuoteEvidence`)
+  rather than one model with optional fields, because the live model also produced
+  `{"kind": "metric", "text": "speech.student_talk_ratio = 0.32"}` — a metric
+  citation with no metric and no value. With optional fields that shape was
+  representable; with a union the schema forbids it before the model writes.
+
+The open-code gateway additionally requires `x-opencode-session`; without it every
+request returns `400 MissingSessionID`. `src.judge.call_judge` sends a fresh UUID
+per run, which also gives prompt-cache stickiness within a run.
 
 ---
 
@@ -74,8 +114,10 @@ Serialised compactly. Shape:
     "score": 71.4,
     "band": "good",
     "dimensions": [
-      {"dimension": "participation", "score": 74, "weight": 28,
-       "signals_used": ["student_talk_ratio", "substantive_turns", "dead_air_ratio"]}
+      {"dimension": "participation", "score": 74, "assessed": true, "weight": 28,
+       "signals_used": ["student_talk_ratio", "substantive_turns", "dead_air_ratio"]},
+      {"dimension": "technical", "score": null, "assessed": false, "weight": 20,
+       "signals_used": []}
     ]
   },
   "speech": {
@@ -115,7 +157,12 @@ parse failure rather than a silent mutation of the contract.
 ## Post-processing (outside the model)
 
 1. Drop any observation whose evidence does not validate (`src.judge.parse_output`).
-2. Reject the whole response if nothing survives — an empty report is not a result.
-3. `final_score = computed_score + score_adjustment`, derived in `src.models.Report`.
-4. Append `src.judge.limitations_for(...)` regardless of what the model wrote, so
+2. Check every citation against the pack that was sent: a metric must have been
+   measured at approximately that value (1% tolerance), and a quote must appear in
+   one of the excerpts (≥82% string similarity after normalisation). Type-checking
+   alone accepted `{"kind": "metric", "text": "vibes"}`; checking against the pack
+   is what makes "grounded" mean something.
+3. Reject the whole response if nothing survives — an empty report is not a result.
+4. `final_score = computed_score + score_adjustment`, derived in `src.models.Report`.
+5. Append `src.judge.limitations_for(...)` regardless of what the model wrote, so
    disclosure cannot be talked out of.

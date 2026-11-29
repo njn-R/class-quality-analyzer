@@ -117,14 +117,44 @@ def raw_judge(**overrides) -> dict:
 
 def test_judge_returns_validated_output() -> None:
     client = FakeClient(json.dumps(raw_judge()))
-    output, dropped = judge(features(), grade(features()), settings=settings(), client=client)
+    output, dropped = judge(
+        features(),
+        grade(features()),
+        settings=settings(),
+        turns=parse_transcript(VTT.encode()),
+        client=client,
+    )
 
     assert output is not None
     assert dropped == []
     call = client.calls[0]
-    assert call["response_format"] == {"type": "json_object"}
+    # A real schema, not just JSON mode: the first live call returned `comment`
+    # instead of `detail` and a string instead of an evidence list.
+    assert call["response_format"]["type"] == "json_schema"
+    assert call["response_format"]["json_schema"]["strict"] is True
     assert call["model"] == "deepseek-v4.1-flash"
     assert call["extra_body"] == {"reasoning_effort": "high"}
+
+
+def test_judge_falls_back_to_json_mode_if_the_gateway_rejects_a_schema() -> None:
+    class SchemaRejectingClient(FakeClient):
+        def _create(self, **kwargs):
+            self.calls.append(kwargs)
+            if kwargs.get("response_format", {}).get("type") == "json_schema":
+                raise RuntimeError("response_format json_schema is not supported")
+            return _Response(self.content)
+
+    client = SchemaRejectingClient(json.dumps(raw_judge()))
+    output, _ = judge(
+        features(),
+        grade(features()),
+        settings=settings(),
+        turns=parse_transcript(VTT.encode()),
+        client=client,
+    )
+    assert output is not None
+    assert len(client.calls) == 2
+    assert client.calls[1]["response_format"] == {"type": "json_object"}
 
 
 def test_judge_sends_identity_headers_for_routing_and_cache() -> None:
@@ -172,6 +202,111 @@ def test_ungrounded_judge_output_produces_no_report_commentary() -> None:
     )
     with pytest.raises(ValueError):
         parse_output(bad)
+
+
+# ── grounding against the pack ──────────────────────────────────────────────
+
+
+def _pack_with_excerpts():
+    return build_evidence_pack(features(), grade(features()), parse_transcript(VTT.encode()))
+
+
+def _observation(**evidence) -> dict:
+    return {
+        "title": "A grounded claim",
+        "detail": "This claim cites something the pack actually contains, at the value it measured.",
+        "dimension": "participation",
+        "direction": "strength",
+        "evidence": [evidence],
+    }
+
+
+def test_a_fabricated_quote_is_dropped() -> None:
+    # The first live run produced exactly this: a confident quote at 19:51 that
+    # no excerpt contained. A quote has to exist in the excerpts we sent.
+    pack = _pack_with_excerpts()
+    payload = raw_judge(
+        observations=[
+            _observation(
+                kind="quote",
+                text="You both talked at the same time so I cannot hear properly",
+                timestamp_s=1191.8,
+            )
+        ]
+    )
+    with pytest.raises(ValueError):
+        parse_output(payload, pack=pack)
+
+
+def test_a_real_quote_from_an_excerpt_survives() -> None:
+    pack = _pack_with_excerpts()
+    quote = pack["excerpts"][0]["text"][:60]
+    payload = raw_judge(observations=[_observation(kind="quote", text=quote, timestamp_s=1.0)])
+    output, dropped = parse_output(payload, pack=pack)
+    assert dropped == []
+    assert output.observations[0].evidence[0].kind == "quote"
+
+
+def test_a_metric_that_was_not_measured_is_dropped() -> None:
+    pack = _pack_with_excerpts()
+    payload = raw_judge(
+        observations=[
+            _observation(kind="metric", metric="speech.student_engagement_score", value=0.9, text="x")
+        ]
+    )
+    with pytest.raises(ValueError):
+        parse_output(payload, pack=pack)
+
+
+def test_a_metric_stated_at_the_wrong_value_is_dropped() -> None:
+    pack = _pack_with_excerpts()
+    payload = raw_judge(
+        observations=[
+            _observation(
+                kind="metric",
+                metric="speech.cues_per_min",
+                value=pack["speech"]["cues_per_min"] + 9.0,
+                text="x",
+            )
+        ]
+    )
+    with pytest.raises(ValueError):
+        parse_output(payload, pack=pack)
+
+
+def test_a_measured_metric_survives() -> None:
+    pack = _pack_with_excerpts()
+    payload = raw_judge(
+        observations=[
+            _observation(
+                kind="metric",
+                metric="speech.cues_per_min",
+                value=pack["speech"]["cues_per_min"],
+                text="turn density",
+            )
+        ]
+    )
+    output, dropped = parse_output(payload, pack=pack)
+    assert dropped == []
+    assert output.observations[0].evidence[0].metric == "speech.cues_per_min"
+
+
+def test_the_string_evidence_shape_the_live_model_returned_is_refused() -> None:
+    # Observed in production on the first keyed run: evidence as a sentence
+    # instead of a list. It must fall back, not half-parse.
+    pack = _pack_with_excerpts()
+    payload = raw_judge(
+        observations=[
+            {
+                "title": "Participation",
+                "comment": "Students contributed about a third of the talk.",
+                "dimension": "participation",
+                "evidence": "speech.student_talk_ratio=0.3221",
+            }
+        ]
+    )
+    with pytest.raises(ValueError):
+        parse_output(payload, pack=pack)
 
 
 # ── evidence pack ───────────────────────────────────────────────────────────

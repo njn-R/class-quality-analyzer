@@ -8,7 +8,7 @@ cannot exist without evidence.
 from __future__ import annotations
 
 import pytest
-from pydantic import ValidationError
+from pydantic import TypeAdapter, ValidationError
 
 from src.models import (
     Action,
@@ -133,28 +133,36 @@ def test_dimensions_from_scores_requires_all_five() -> None:
 
 
 def test_metric_evidence_needs_a_name_and_a_value() -> None:
-    with pytest.raises(ValidationError, match="requires both"):
-        Evidence(kind="metric", text="turn density", metric="speech.cues_per_min")
+    # A discriminated union, not optional fields: the shape the first live model
+    # call produced — a metric citation with no value — cannot be parsed at all.
+    with pytest.raises(ValidationError):
+        TypeAdapter(Evidence).validate_python({"kind": "metric", "text": "turn density"})
 
 
 def test_metric_evidence_may_not_carry_a_timestamp() -> None:
-    with pytest.raises(ValidationError, match="should not carry a timestamp"):
-        Evidence(
-            kind="metric",
-            text="turn density",
-            metric="speech.cues_per_min",
-            value=17.5,
-            timestamp_s=12.0,
+    with pytest.raises(ValidationError):
+        TypeAdapter(Evidence).validate_python(
+            {
+                "kind": "metric",
+                "text": "turn density",
+                "metric": "speech.cues_per_min",
+                "value": 17.5,
+                "timestamp_s": 12.0,
+            }
         )
 
 
 def test_quote_evidence_must_be_anchored_to_a_timestamp() -> None:
-    with pytest.raises(ValidationError, match="unanchored"):
-        Evidence(kind="quote", text="What would you play here?")
+    with pytest.raises(ValidationError):
+        TypeAdapter(Evidence).validate_python(
+            {"kind": "quote", "text": "What would you play here?"}
+        )
 
 
 def test_anchored_quote_is_accepted() -> None:
-    ev = Evidence(kind="quote", text="What would you play here?", timestamp_s=754.0)
+    ev = TypeAdapter(Evidence).validate_python(
+        {"kind": "quote", "text": "What would you play here?", "timestamp_s": 754.0}
+    )
     assert ev.timestamp_s == 754.0
 
 

@@ -25,8 +25,11 @@ A typical run costs about $0.0015 (PLAN.md §7).
 from __future__ import annotations
 
 import json
+import re
 import uuid
 from typing import Any
+
+from pydantic import TypeAdapter
 
 from src.config import Settings
 from src.models import (
@@ -36,11 +39,11 @@ from src.models import (
     Observation,
     SpeakerTurn,
 )
-from src.rubric import Grade
+from src.rubric import Grade, unassessed
 
 #: Bump whenever the evidence pack or prompt changes, so a stored report says
 #: which version of the contract produced it.
-EVIDENCE_PACK_VERSION = "1"
+EVIDENCE_PACK_VERSION = "2"
 
 #: Hard cap on excerpts. The judge does not need 89 minutes of transcript, and at
 #: $0.15/M input tokens it does not get it.
@@ -73,7 +76,12 @@ def build_evidence_pack(
             "dimensions": [
                 {
                     "dimension": item.dimension.value,
-                    "score": item.score,
+                    # `null` rather than 50.0 for a dimension this input cannot
+                    # speak to. The live judge correctly noticed that a 50 with no
+                    # signals is "a default rather than a finding" — so stop
+                    # sending the number at all.
+                    "score": None if item.dimension in unassessed(features) else item.score,
+                    "assessed": item.dimension not in unassessed(features),
                     "weight": item.weight,
                     "signals_used": item.signals_used,
                 }
@@ -198,20 +206,28 @@ def system_prompt() -> str:
         "and TIMESTAMPED TRANSCRIPT EXCERPTS. The features are true. Do not estimate, "
         "recalculate or contradict them. If a value is absent it was not measurable.\n\n"
         "Rules:\n"
-        "1. Every observation must cite evidence: either a metric (exact feature name and "
-        "value from the pack) or a verbatim quote from an excerpt with its timestamp "
-        "in seconds. There is no third kind. Omit what you cannot ground.\n"
-        "2. score_adjustment is an integer in -10..+10: your disagreement with the "
+        "1. Every observation must cite evidence, and evidence is a list of objects. "
+        "Each object is EITHER "
+        '{"kind": "metric", "metric": "<section>.<field>", "value": <number>, "text": "<what it shows>"} '
+        'OR {"kind": "quote", "timestamp_s": <seconds>, "text": "<verbatim excerpt>"}. '
+        "A metric name must exist in the pack and its value must be the measured value; "
+        "a quote must be copied word-for-word from an excerpt. Anything else is discarded "
+        "before a reader sees it, so omit what you cannot ground.\n"
+        "2. Each observation also needs a short `title`, a `detail` of at least one sentence, "
+        "a `dimension` (participation, instruction, rapport, delivery, technical) and a "
+        "`direction` (strength, weakness, neutral).\n"
+        "3. score_adjustment is an integer in -10..+10: your disagreement with the "
         "computed score. If non-zero, adjustment_reason must name a concrete "
         "transcript-level cause the features cannot see.\n"
-        "3. Prefer four sharp observations to eight vague ones. Name the moment.\n"
-        "4. If transcript_confidence is low, state what cannot be concluded.\n"
-        "5. Be specific about strengths, not only weaknesses.\n"
-        "6. Do not infer identity, age, gender, ethnicity, disability or emotional state, "
+        "4. Prefer four sharp observations to eight vague ones. Name the moment.\n"
+        "5. If a dimension has assessed=false, say so and draw no conclusion about it. "
+        "Null is not zero: it means this input could not measure it.\n"
+        "6. If transcript_confidence is low, state what cannot be concluded.\n"
+        "7. Be specific about strengths, not only weaknesses.\n"
+        "8. Do not infer identity, age, gender, ethnicity, disability or emotional state, "
         "and do not comment on individual children by name. Describe patterns in the class.\n"
-        "7. Return JSON only, matching the required schema. For metric evidence use the "
-        "field names exactly as they appear under speech/video/audio in the pack, "
-        "prefixed with the section (for example speech.cues_per_min).\n"
+        "9. Return JSON only, matching the schema. Do not restate the score fields: "
+        "the score and band are already computed and are not yours to set.\n"
     )
 
 
@@ -248,19 +264,37 @@ def call_judge(
             },
         )
 
-    response = client.chat.completions.create(
-        model=settings.llm_model,
-        temperature=0.2,
-        response_format={"type": "json_object"},
-        messages=[
+    kwargs: dict[str, Any] = {
+        "model": settings.llm_model,
+        "temperature": 0.2,
+        "messages": [
             {"role": "system", "content": system_prompt()},
-            {
-                "role": "user",
-                "content": json.dumps(pack, ensure_ascii=False),
-            },
+            {"role": "user", "content": json.dumps(pack, ensure_ascii=False)},
         ],
-        extra_body={"reasoning_effort": settings.llm_reasoning_effort},
-    )
+        "extra_body": {"reasoning_effort": settings.llm_reasoning_effort},
+    }
+
+    try:
+        response = client.chat.completions.create(
+            **kwargs,
+            response_format={
+                "type": "json_schema",
+                "json_schema": {
+                    "name": "judge_output",
+                    "strict": True,
+                    "schema": response_schema(),
+                },
+            },
+        )
+    except Exception as exc:  # noqa: BLE001 - schema mode is an optimisation, not a requirement
+        # Some gateways reject `json_schema`. JSON mode still constrains the
+        # syntax; `parse_output` constrains the meaning either way.
+        if "json_schema" not in str(exc).lower() and "response_format" not in str(exc).lower():
+            raise
+        response = client.chat.completions.create(
+            **kwargs, response_format={"type": "json_object"}
+        )
+
     return response.choices[0].message.content or "{}"
 
 
@@ -285,7 +319,7 @@ def judge(
         try:
             raw_text = call_judge(pack, settings=settings, client=client)
             payload = json.loads(raw_text)
-            return parse_output(payload)
+            return parse_output(payload, pack=pack)
         except Exception as exc:  # noqa: BLE001 - one retry, then fall back
             last_error = exc
             if attempt == 0:
@@ -294,7 +328,76 @@ def judge(
     return None, [f"judge unavailable: {type(last_error).__name__}: {last_error}"[:200]]
 
 
-def parse_output(raw: dict[str, Any]) -> tuple[JudgeOutput, list[str]]:
+def flatten_metrics(pack: dict[str, Any]) -> dict[str, float]:
+    """Every numeric leaf in the pack, keyed by dotted path.
+
+    ``speech.cues_per_min``, ``video.dark_ratio``, ``computed.score``. Used to
+    check that a cited metric was actually measured in this run.
+    """
+    metrics: dict[str, float] = {}
+
+    def walk(prefix: str, value: Any) -> None:
+        if isinstance(value, dict):
+            for key, child in value.items():
+                walk(f"{prefix}.{key}" if prefix else str(key), child)
+        elif isinstance(value, bool):
+            return
+        elif isinstance(value, (int, float)):
+            metrics[prefix] = float(value)
+
+    for section in ("recording", "computed", "speech", "video", "audio"):
+        if section in pack:
+            walk(section, pack[section])
+    return metrics
+
+
+#: A quote is accepted if it survives normalisation, or matches an excerpt this
+#: closely. Models occasionally drop a filler word; they do not usually invent a
+#: sentence that matches 82% of a real one.
+QUOTE_MATCH_RATIO = 0.82
+
+
+def _normalise(text: str) -> str:
+    return " ".join(re.findall(r"[a-z0-9']+", text.lower()))
+
+
+def _quote_grounded(quote: str, excerpts: list[dict[str, Any]]) -> bool:
+    """Whether a quote appears in the excerpts the model was given.
+
+    This is the check that catches fabrication: the earlier live run produced a
+    confident quote at 19:51 that no excerpt contained.
+    """
+    needle = _normalise(quote)
+    if len(needle) < 8:
+        return False
+
+    haystack = _normalise(" ".join(str(item.get("text", "")) for item in excerpts))
+    if needle in haystack:
+        return True
+
+    from difflib import SequenceMatcher
+
+    return any(
+        SequenceMatcher(None, needle, _normalise(str(item.get("text", "")))).ratio()
+        >= QUOTE_MATCH_RATIO
+        for item in excerpts
+    )
+
+
+def _metric_grounded(entry: dict[str, Any], measured: dict[str, float]) -> bool:
+    """Whether a cited metric was measured at approximately the stated value."""
+    name = str(entry.get("metric", ""))
+    claimed = entry.get("value")
+    if name not in measured or not isinstance(claimed, (int, float)) or isinstance(claimed, bool):
+        return False
+    actual = measured[name]
+    tolerance = max(0.02, 0.01 * abs(actual))
+    return abs(float(claimed) - actual) <= tolerance
+
+
+def parse_output(
+    raw: dict[str, Any], *, pack: dict[str, Any] | None = None
+) -> tuple[JudgeOutput, list[str]]:
     """Validate the model's JSON, dropping observations that are not anchored.
 
     Returns the accepted output and the titles of anything discarded, because a
@@ -304,9 +407,17 @@ def parse_output(raw: dict[str, Any]) -> tuple[JudgeOutput, list[str]]:
     An observation survives only if **every** one of its evidence items validates.
     A claim with one real quote and one invented metric is still a claim with an
     invented metric, so it does not get to keep half its credibility.
+
+    When the evidence pack is supplied, citations are checked against it: a metric
+    must have been measured at that value, and a quote must exist in the excerpts.
+    Type-checking alone accepted `{"kind": "metric", "text": "vibes"}`; checking
+    against the pack is what makes "grounded" mean something.
     """
     if not isinstance(raw, dict):
         raise ValueError(f"expected a JSON object from the judge, got {type(raw).__name__}")
+
+    measured = flatten_metrics(pack) if pack else {}
+    excerpts = list((pack or {}).get("excerpts") or [])
 
     dropped: list[str] = []
     kept: list[dict[str, Any]] = []
@@ -315,10 +426,15 @@ def parse_output(raw: dict[str, Any]) -> tuple[JudgeOutput, list[str]]:
         title = str((item or {}).get("title", ""))[:120]
         evidence = (item or {}).get("evidence") or []
         try:
-            if not evidence:
-                raise ValueError("no evidence")
+            if not evidence or not isinstance(evidence, list):
+                raise ValueError("evidence must be a non-empty list")
             for entry in evidence:
-                Evidence.model_validate(entry)
+                validated = TypeAdapter(Evidence).validate_python(entry)
+                if pack is not None:
+                    if validated.kind == "metric" and not _metric_grounded(entry, measured):
+                        raise ValueError(f"metric {entry.get('metric')!r} was not measured")
+                    if validated.kind == "quote" and not _quote_grounded(validated.text, excerpts):
+                        raise ValueError("quote does not appear in any excerpt")
             Observation.model_validate(item)
         except Exception:  # noqa: BLE001 - any validation failure means "drop it"
             dropped.append(title or "<untitled observation>")

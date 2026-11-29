@@ -66,9 +66,16 @@ owns the words. Three consequences, all enforced in code rather than in a prompt
 
 | Guarantee | How |
 |---|---|
-| A claim cannot exist without evidence | `Observation` requires ≥1 `Evidence`; evidence is a metric with a value, or a quote with a timestamp. No third kind. |
+| A claim cannot exist without evidence | `Observation` requires ≥1 `Evidence`; evidence is a discriminated union — a metric with a name and a value, or a quote with a timestamp. No third kind, so the shape is unrepresentable. |
+| Evidence cannot be invented | Every citation is checked against the evidence pack that was sent: the metric must have been measured at that value (1% tolerance), and the quote must appear in an excerpt (≥82% similarity). |
 | The model cannot move the verdict | It returns `score_adjustment` in −10..+10, not a score. `final_score` is derived. |
 | The band cannot contradict the numbers | `band`, `action` and `final_score` are computed fields on `Report`. |
+
+The judge is called with a **strict JSON schema** generated from the same pydantic
+model used to validate the response, not with a prose description of one. That
+change came from the first live run: with JSON mode only, the model returned
+`comment` instead of `detail` and evidence as a single string, and every observation
+was dropped. The schema now forbids the shape before the model writes it.
 
 Every stage also has a fallback, so a demo cannot hard-fail:
 
