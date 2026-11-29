@@ -5,8 +5,14 @@
 
 **Scoring weights:** assessment quality 35% · app + code 25% · problem-solving & AI use 30% · clarity 10%.
 
-**Stack:** Streamlit · Python 3.12 · ffmpeg (no OpenCV) · ElevenLabs Scribe (opt-in) ·
-OpenCode Go → `deepseek-v4.1-flash` · Render (Docker).
+**Stack:** React 18 + shadcn/ui (Vite) · Python 3.12 · FastAPI · ffmpeg (no OpenCV) ·
+ElevenLabs Scribe (opt-in) · OpenCode Go → `deepseek-v4.1-flash` · Render (Docker).
+
+> **Post-build note:** the deployed UI is React + shadcn/ui served by FastAPI
+> (`web/`, `server/`); Streamlit (`app.py`) remains a documented fallback. Everything
+> below about scoring, evidence, privacy and evaluation still describes the shipped
+> pipeline. Streamlit-specific deployment details are superseded by `Dockerfile` and
+> `render.yaml`.
 
 ---
 

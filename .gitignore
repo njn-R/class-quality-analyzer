@@ -33,6 +33,11 @@ venv/
 .ruff_cache/
 .mypy_cache/
 
+# ─── node / react dashboard ───────────────────────────────────────────────────
+web/node_modules/
+web/dist/
+web/.vite/
+
 # ─── runtime artefacts ────────────────────────────────────────────────────────
 .jobs/
 outputs/

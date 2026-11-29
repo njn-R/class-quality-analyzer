@@ -1,0 +1,477 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Class Quality — UI directions</title>
+<script src="https://cdn.tailwindcss.com"></script>
+<style>
+  :root { color-scheme: light; }
+  body { font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif; }
+  .tnum { font-variant-numeric: tabular-nums; }
+  .mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; }
+  .view { display: none; }
+  .view.active { display: block; }
+  .tabbtn { border-bottom: 2px solid transparent; }
+  .tabbtn.active { border-color: #18181b; color: #18181b; font-weight: 600; }
+  .seg { border-radius: 1px; }
+  .quote { border-left: 3px solid #d4d4d8; }
+</style>
+</head>
+<body class="bg-zinc-50 text-zinc-900 antialiased">
+
+<header class="sticky top-0 z-20 border-b border-zinc-200 bg-white/90 backdrop-blur">
+  <div class="mx-auto flex max-w-7xl items-center gap-6 px-6 py-3">
+    <div class="flex items-center gap-2">
+      <div class="grid h-7 w-7 place-items-center rounded-md bg-zinc-900 text-[13px] font-bold text-white">CQ</div>
+      <span class="text-sm font-semibold tracking-tight">Class Quality</span>
+    </div>
+    <nav class="flex items-center gap-5 text-sm text-zinc-500">
+      <button class="tabbtn active pb-1" data-view="dashboard">Dashboard</button>
+      <button class="tabbtn pb-1" data-view="report">Report</button>
+      <button class="tabbtn pb-1" data-view="workspace">Workspace</button>
+    </nav>
+    <div class="ml-auto flex items-center gap-3">
+      <span class="inline-flex items-center gap-1.5 rounded-full border border-emerald-200 bg-emerald-50 px-2.5 py-1 text-[11px] font-medium text-emerald-800">
+        <span class="h-1.5 w-1.5 rounded-full bg-emerald-500"></span>
+        Audio and video stay on this machine
+      </span>
+      <span class="hidden rounded-md border border-zinc-200 px-2 py-1 text-[11px] text-zinc-500 sm:inline">deepseek-v4.1-flash</span>
+    </div>
+  </div>
+</header>
+
+<main class="mx-auto max-w-7xl px-6 py-6">
+
+  <!-- ══════════════════════════ VARIANT A ══════════════════════════ -->
+  <section id="dashboard" class="view active">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight">Audit dashboard</h1>
+        <p class="text-sm text-zinc-500">Best for a reviewer scanning many classes. Densest of the three.</p>
+      </div>
+      <span class="rounded-md bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-white">Variant A</span>
+    </div>
+
+    <div class="grid gap-5 lg:grid-cols-3">
+
+      <!-- left -->
+      <div class="space-y-5 lg:col-span-2">
+
+        <!-- verdict -->
+        <div class="overflow-hidden rounded-xl border border-zinc-200 bg-white shadow-sm">
+          <div class="h-1.5 w-full bg-[#059669]"></div>
+          <div class="p-5">
+            <div class="flex flex-wrap items-start justify-between gap-4">
+              <div>
+                <div class="flex items-center gap-2">
+                  <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Excellent</span>
+                  <span class="rounded-full border border-zinc-200 px-2.5 py-0.5 text-[11px] text-zinc-600">confidence: high</span>
+                </div>
+                <div class="mt-2 flex items-baseline gap-2">
+                  <span class="tnum text-5xl font-semibold tracking-tight">86.2</span>
+                  <span class="text-sm text-zinc-400">/ 100</span>
+                </div>
+                <p class="mt-1 text-sm text-zinc-600">Healthy — no review needed.</p>
+              </div>
+              <div class="text-right">
+                <div class="text-[11px] uppercase tracking-wide text-zinc-400">Recording</div>
+                <div class="text-sm font-medium">B472 · intermediate</div>
+                <div class="text-xs text-zinc-500">56 min recorded · first 20 analysed</div>
+                <button class="mt-2 rounded-md border border-zinc-200 px-2.5 py-1 text-xs font-medium hover:bg-zinc-50">Download report</button>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- composition -->
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex items-baseline justify-between">
+            <h2 class="text-sm font-semibold">How 86.2 was built</h2>
+            <span class="text-[11px] text-zinc-400">score × weight, five dimensions</span>
+          </div>
+          <div class="flex h-3 w-full overflow-hidden rounded-full bg-zinc-100">
+            <div class="h-full bg-[#0f766e]" style="width:26.04%"></div>
+            <div class="h-full bg-[#2563eb]" style="width:17.28%"></div>
+            <div class="h-full bg-[#7c3aed]" style="width:13.44%"></div>
+            <div class="h-full bg-[#d97706]" style="width:10.08%"></div>
+            <div class="h-full bg-[#52525b]" style="width:19.40%"></div>
+          </div>
+          <div class="mt-3 grid grid-cols-2 gap-x-6 gap-y-1.5 text-xs sm:grid-cols-5">
+            <div class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-[#0f766e]"></span><span class="text-zinc-600">Participation</span><span class="tnum ml-auto font-medium">26.0</span></div>
+            <div class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-[#2563eb]"></span><span class="text-zinc-600">Instruction</span><span class="tnum ml-auto font-medium">17.3</span></div>
+            <div class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-[#7c3aed]"></span><span class="text-zinc-600">Rapport</span><span class="tnum ml-auto font-medium">13.4</span></div>
+            <div class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-[#d97706]"></span><span class="text-zinc-600">Delivery</span><span class="tnum ml-auto font-medium">10.1</span></div>
+            <div class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-[#52525b]"></span><span class="text-zinc-600">Technical</span><span class="tnum ml-auto font-medium">19.4</span></div>
+          </div>
+        </div>
+
+        <!-- timeline -->
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex items-baseline justify-between">
+            <h2 class="text-sm font-semibold">Who is talking, minute by minute</h2>
+            <span class="text-[11px] text-zinc-400">first 20 minutes</span>
+          </div>
+          <div id="strip" class="flex h-24 items-end gap-[3px]"></div>
+          <div class="mt-1 flex justify-between text-[10px] text-zinc-400"><span>0:00</span><span>5:00</span><span>10:00</span><span>15:00</span><span>20:00</span></div>
+          <div class="mt-3 flex flex-wrap gap-4 text-xs text-zinc-600">
+            <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-[#1d4ed8]"></span>teacher</span>
+            <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-[#059669]"></span>students</span>
+            <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-[#a1a1aa]"></span>shared audio</span>
+            <span class="flex items-center gap-1.5"><span class="h-2 w-2 rounded-sm bg-zinc-100 ring-1 ring-inset ring-zinc-200"></span>silence</span>
+          </div>
+        </div>
+
+        <!-- evidence -->
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <div class="mb-3 flex items-baseline justify-between">
+            <h2 class="text-sm font-semibold">What the evidence says</h2>
+            <span class="text-[11px] text-zinc-400">every claim carries a number or a timestamp</span>
+          </div>
+          <div class="space-y-3">
+
+            <article class="rounded-lg border border-zinc-200 p-4">
+              <div class="flex items-center gap-2">
+                <span class="text-emerald-600">▲</span>
+                <h3 class="text-sm font-semibold">Frequent student turns and almost no dead air</h3>
+                <span class="ml-auto rounded-full border border-zinc-200 px-2 py-0.5 text-[10px] text-zinc-500">Participation</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-zinc-600">Students held 32% of talk and dead air was 0.9%, with 17.6 cues per minute — frequent back-and-forth rather than long silent gaps.</p>
+              <div class="mt-2.5 flex flex-wrap gap-1.5">
+                <span class="mono rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-700">speech.student_talk_ratio = 0.322</span>
+                <span class="mono rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-700">dead_air_ratio = 0.009</span>
+                <span class="mono rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-700">cues_per_min = 17.55</span>
+              </div>
+            </article>
+
+            <article class="rounded-lg border border-zinc-200 p-4">
+              <div class="flex items-center gap-2">
+                <span class="text-red-500">▼</span>
+                <h3 class="text-sm font-semibold">Questioning is mostly closed, with sub-second wait time</h3>
+                <span class="ml-auto rounded-full border border-zinc-200 px-2 py-0.5 text-[10px] text-zinc-500">Instruction</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-zinc-600">51 questions, 5 open. Median silence after a question is 0.49 s, so a child has no room to construct a line of reasoning.</p>
+              <div class="mt-2.5 flex flex-wrap gap-1.5">
+                <span class="mono rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-700">open_questions = 5 / 51</span>
+                <span class="mono rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-700">wait_time_1_s = 0.49</span>
+              </div>
+            </article>
+
+            <article class="rounded-lg border border-zinc-200 p-4">
+              <div class="flex items-center gap-2">
+                <span class="text-emerald-600">▲</span>
+                <h3 class="text-sm font-semibold">Teacher acknowledges both competing answers</h3>
+                <span class="ml-auto rounded-full border border-zinc-200 px-2 py-0.5 text-[10px] text-zinc-500">Rapport</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-zinc-600">When two students spoke over each other, the teacher named the situation and kept both answers in play.</p>
+              <div class="mt-2.5 flex flex-wrap items-center gap-1.5">
+                <span class="mono rounded-md bg-zinc-100 px-2 py-0.5 text-[11px] text-zinc-700">specific_praise = 9</span>
+                <span class="quote pl-2 text-[11px] italic text-zinc-600">19:51 — “You both talked in the same time, no, so I cannot hear properly, but I got your answer.”</span>
+              </div>
+            </article>
+
+            <article class="rounded-lg border border-dashed border-zinc-300 bg-zinc-50/60 p-4">
+              <div class="flex items-center gap-2">
+                <span class="text-zinc-400">•</span>
+                <h3 class="text-sm font-semibold text-zinc-700">Technical readiness was not assessed</h3>
+                <span class="ml-auto rounded-full border border-zinc-200 bg-white px-2 py-0.5 text-[10px] text-zinc-500">not assessed</span>
+              </div>
+              <p class="mt-1.5 text-sm leading-relaxed text-zinc-600">No media was analysed, so there is nothing to say about the picture or the sound. This is not a zero.</p>
+            </article>
+
+          </div>
+        </div>
+      </div>
+
+      <!-- right -->
+      <div class="space-y-5">
+
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-4 text-sm font-semibold">Dimensions</h2>
+          <div class="space-y-4">
+            <div>
+              <div class="mb-1 flex items-baseline justify-between text-xs"><span class="font-medium">Instructional Quality</span><span class="tnum text-zinc-500">72 <span class="text-zinc-400">/100 · w24</span></span></div>
+              <div class="h-2 w-full rounded-full bg-zinc-100"><div class="h-2 rounded-full bg-[#2563eb]" style="width:72%"></div></div>
+            </div>
+            <div>
+              <div class="mb-1 flex items-baseline justify-between text-xs"><span class="font-medium">Rapport &amp; Responsiveness</span><span class="tnum text-zinc-500">84 <span class="text-zinc-400">/100 · w16</span></span></div>
+              <div class="h-2 w-full rounded-full bg-zinc-100"><div class="h-2 rounded-full bg-[#7c3aed]" style="width:84%"></div></div>
+            </div>
+            <div>
+              <div class="mb-1 flex items-baseline justify-between text-xs"><span class="font-medium">Delivery &amp; Presence</span><span class="tnum text-zinc-500">84 <span class="text-zinc-400">/100 · w12</span></span></div>
+              <div class="h-2 w-full rounded-full bg-zinc-100"><div class="h-2 rounded-full bg-[#d97706]" style="width:84%"></div></div>
+            </div>
+            <div>
+              <div class="mb-1 flex items-baseline justify-between text-xs"><span class="font-medium">Participation &amp; Interaction</span><span class="tnum text-zinc-500">93 <span class="text-zinc-400">/100 · w28</span></span></div>
+              <div class="h-2 w-full rounded-full bg-zinc-100"><div class="h-2 rounded-full bg-[#0f766e]" style="width:93%"></div></div>
+            </div>
+            <div>
+              <div class="mb-1 flex items-baseline justify-between text-xs"><span class="font-medium">Technical Readiness</span><span class="tnum text-zinc-400">— <span class="text-zinc-300">not assessed</span></span></div>
+              <div class="h-2 w-full rounded-full bg-zinc-100"><div class="h-2 w-full rounded-full bg-zinc-100 ring-1 ring-inset ring-zinc-200"></div></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-2 text-sm font-semibold">What this could not see</h2>
+          <ul class="space-y-1.5 text-xs leading-relaxed text-zinc-600">
+            <li>• Keyframes only: events shorter than ~5 s are invisible.</li>
+            <li>• Analysed window is 20 of 56 minutes.</li>
+            <li>• No face, identity or emotion analysis, by design.</li>
+          </ul>
+        </div>
+
+        <div class="rounded-xl border border-amber-200 bg-amber-50 p-5">
+          <h2 class="mb-3 text-sm font-semibold text-amber-900">Other verdict states</h2>
+          <div class="space-y-3 text-xs">
+            <div class="rounded-lg border border-amber-200 bg-white p-3">
+              <div class="flex items-center gap-2"><span class="rounded-full bg-red-50 px-2 py-0.5 text-[10px] font-semibold text-red-700">CAPPED</span><span class="tnum ml-auto text-zinc-500">52.9 → 49.0</span></div>
+              <p class="mt-1 text-amber-900">Screen frozen for 16 minutes. A recording nobody could watch is not a lesson you can grade.</p>
+            </div>
+            <div class="rounded-lg border border-amber-200 bg-white p-3">
+              <div class="flex items-center gap-2"><span class="rounded-full bg-amber-50 px-2 py-0.5 text-[10px] font-semibold text-amber-700">HELD</span><span class="tnum ml-auto text-zinc-500">44.3 → 50.0</span></div>
+              <p class="mt-1 text-amber-900">Transcript has an 11-minute hole. Failing a teacher on missing data is worse than abstaining.</p>
+            </div>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ VARIANT B ══════════════════════════ -->
+  <section id="report" class="view">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight">Report document</h1>
+        <p class="text-sm text-zinc-500">Best for reading, printing and sending to a manager. Same data, one column.</p>
+      </div>
+      <span class="rounded-md bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-white">Variant B</span>
+    </div>
+
+    <div class="mx-auto max-w-3xl">
+      <div class="rounded-xl border border-zinc-200 bg-white px-10 py-9 shadow-sm">
+        <div class="flex items-start justify-between">
+          <div>
+            <p class="text-[11px] font-medium uppercase tracking-widest text-zinc-400">Class quality assessment</p>
+            <h2 class="mt-1 text-2xl font-semibold tracking-tight">B472 · Intermediate</h2>
+            <p class="mt-1 text-sm text-zinc-500">Recorded 24 Aug 2026 · 56 min · first 20 minutes analysed</p>
+          </div>
+          <div class="text-right">
+            <div class="tnum text-4xl font-semibold text-emerald-700">86.2</div>
+            <div class="text-[11px] uppercase tracking-wide text-emerald-700">Excellent</div>
+          </div>
+        </div>
+
+        <div class="mt-6 border-t border-zinc-200 pt-5">
+          <p class="text-[15px] leading-relaxed text-zinc-700">
+            A lively session with strong student participation and almost no dead air. Instruction is
+            limited by short wait times and mostly closed questioning; delivery is brisk and
+            filler-heavy. Within the analysed window, three students were addressed by name.
+          </p>
+        </div>
+
+        <div class="mt-7">
+          <h3 class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Dimensions</h3>
+          <table class="mt-3 w-full text-sm">
+            <thead class="text-left text-xs text-zinc-400">
+              <tr class="border-b border-zinc-200"><th class="pb-2 font-medium">Dimension</th><th class="pb-2 text-right font-medium">Score</th><th class="pb-2 text-right font-medium">Weight</th><th class="pb-2 text-right font-medium">Contribution</th></tr>
+            </thead>
+            <tbody class="divide-y divide-zinc-100">
+              <tr><td class="py-2">Participation &amp; Interaction</td><td class="tnum py-2 text-right">93</td><td class="tnum py-2 text-right text-zinc-400">28</td><td class="tnum py-2 text-right">26.0</td></tr>
+              <tr><td class="py-2">Instructional Quality (ICAP)</td><td class="tnum py-2 text-right">72</td><td class="tnum py-2 text-right text-zinc-400">24</td><td class="tnum py-2 text-right">17.3</td></tr>
+              <tr><td class="py-2">Rapport &amp; Responsiveness</td><td class="tnum py-2 text-right">84</td><td class="tnum py-2 text-right text-zinc-400">16</td><td class="tnum py-2 text-right">13.4</td></tr>
+              <tr><td class="py-2">Delivery &amp; Presence</td><td class="tnum py-2 text-right">84</td><td class="tnum py-2 text-right text-zinc-400">12</td><td class="tnum py-2 text-right">10.1</td></tr>
+              <tr><td class="py-2 text-zinc-500">Technical Readiness</td><td class="tnum py-2 text-right text-zinc-400">—</td><td class="tnum py-2 text-right text-zinc-400">20</td><td class="tnum py-2 text-right text-zinc-400">not assessed</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <div class="mt-7">
+          <h3 class="text-xs font-semibold uppercase tracking-widest text-zinc-400">Findings</h3>
+
+          <div class="mt-4">
+            <h4 class="text-sm font-semibold">▲ Frequent student turns and almost no dead air</h4>
+            <p class="mt-1 text-sm leading-relaxed text-zinc-600">Students held 32% of talk and dead air was 0.9%, with 17.6 cues per minute.</p>
+            <p class="mono mt-1 text-[11px] text-zinc-500">speech.student_talk_ratio = 0.322 · dead_air_ratio = 0.009</p>
+          </div>
+
+          <div class="mt-5">
+            <h4 class="text-sm font-semibold">▼ Questioning is mostly closed, with sub-second wait time</h4>
+            <p class="mt-1 text-sm leading-relaxed text-zinc-600">51 questions, 5 open. Median silence after a question is 0.49 s.</p>
+            <p class="mono mt-1 text-[11px] text-zinc-500">open_questions = 5 / 51 · wait_time_1_s = 0.49</p>
+          </div>
+
+          <div class="mt-5">
+            <h4 class="text-sm font-semibold">▲ Teacher acknowledges both competing answers</h4>
+            <p class="quote mt-1 pl-3 text-sm italic leading-relaxed text-zinc-600">19:51 — “You both talked in the same time, no, so I cannot hear properly, but I got your answer.”</p>
+          </div>
+        </div>
+
+        <div class="mt-8 border-t border-zinc-200 pt-4 text-[11px] leading-relaxed text-zinc-400">
+          Scores are measured locally by a deterministic rubric. The language model writes the
+          prose and may adjust the score by up to ±10 points with a stated reason; here it made no
+          adjustment. Technical Readiness was not assessed because no media was supplied.
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ══════════════════════════ VARIANT C ══════════════════════════ -->
+  <section id="workspace" class="view">
+    <div class="mb-5 flex flex-wrap items-end justify-between gap-3">
+      <div>
+        <h1 class="text-lg font-semibold tracking-tight">Split workspace</h1>
+        <p class="text-sm text-zinc-500">Best during the demo: controls stay visible, the report fills the rest.</p>
+      </div>
+      <span class="rounded-md bg-zinc-900 px-2.5 py-1 text-[11px] font-medium text-white">Variant C</span>
+    </div>
+
+    <div class="grid gap-5 lg:grid-cols-[360px_1fr]">
+
+      <aside class="space-y-4">
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <h2 class="text-sm font-semibold">New analysis</h2>
+
+          <label class="mt-4 block text-xs font-medium text-zinc-600">Transcript</label>
+          <div class="mt-1.5 rounded-lg border-2 border-dashed border-zinc-300 px-3 py-6 text-center">
+            <p class="text-xs text-zinc-500">Drop a <span class="mono">.vtt</span> or <span class="mono">.srt</span></p>
+            <button class="mt-2 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium shadow-sm hover:bg-zinc-50">Choose file</button>
+          </div>
+
+          <label class="mt-4 block text-xs font-medium text-zinc-600">Recording <span class="font-normal text-zinc-400">(optional)</span></label>
+          <div class="mt-1.5 rounded-lg border-2 border-dashed border-zinc-200 px-3 py-6 text-center">
+            <p class="text-xs text-zinc-500">Adds sound and picture findings</p>
+            <button class="mt-2 rounded-md border border-zinc-200 bg-white px-2.5 py-1 text-xs font-medium shadow-sm hover:bg-zinc-50">Choose file</button>
+          </div>
+
+          <div class="mt-5 space-y-3 border-t border-zinc-100 pt-4">
+            <div>
+              <div class="flex items-center justify-between text-xs"><span class="font-medium text-zinc-600">Analyse the first</span><span class="tnum text-zinc-500">20 min</span></div>
+              <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-100"><div class="h-1.5 w-2/5 rounded-full bg-zinc-900"></div><div class="ml-0 -mt-2 h-3.5 w-3.5 translate-x-[86px] rounded-full border-2 border-white bg-zinc-900 shadow"></div></div>
+            </div>
+            <label class="flex items-center justify-between text-xs">
+              <span class="font-medium text-zinc-600">Analyse video</span>
+              <span class="inline-flex h-5 w-9 items-center rounded-full bg-zinc-900 p-0.5"><span class="ml-auto h-4 w-4 rounded-full bg-white"></span></span>
+            </label>
+          </div>
+
+          <button class="mt-5 w-full rounded-md bg-zinc-900 px-3 py-2 text-sm font-medium text-white shadow-sm hover:bg-zinc-800">Analyse</button>
+          <p class="mt-2 text-center text-[11px] text-zinc-400">Scoring takes 1–2 s; the model adds 15–60 s.</p>
+        </div>
+
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <h3 class="text-xs font-semibold uppercase tracking-widest text-zinc-400">What leaves this machine</h3>
+          <ul class="mt-2 space-y-1.5 text-xs text-zinc-600">
+            <li class="flex justify-between"><span>Video</span><span class="text-zinc-400">never</span></li>
+            <li class="flex justify-between"><span>Transcript</span><span class="text-zinc-400">never</span></li>
+            <li class="flex justify-between"><span>Audio</span><span class="text-zinc-400">only if ASR is on</span></li>
+            <li class="flex justify-between"><span>Numbers + excerpts</span><span class="text-zinc-400">to the judge</span></li>
+          </ul>
+        </div>
+      </aside>
+
+      <div class="space-y-4">
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <div class="flex flex-wrap items-center gap-3">
+            <span class="rounded-full bg-emerald-50 px-2.5 py-0.5 text-[11px] font-semibold uppercase tracking-wide text-emerald-700">Excellent</span>
+            <span class="tnum text-3xl font-semibold">86.2</span>
+            <span class="text-sm text-zinc-500">Healthy — no review needed</span>
+            <span class="ml-auto rounded-full border border-zinc-200 px-2.5 py-0.5 text-[11px] text-zinc-600">confidence: high</span>
+          </div>
+          <p class="mt-3 text-sm leading-relaxed text-zinc-600">A lively session with strong student participation and almost no dead air. Instruction is limited by short wait times and mostly closed questioning.</p>
+        </div>
+
+        <div class="grid gap-4 sm:grid-cols-2">
+          <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <div class="text-[11px] uppercase tracking-wide text-zinc-400">Strongest</div>
+            <div class="mt-1 text-sm font-semibold">Participation &amp; Interaction</div>
+            <div class="tnum mt-1 text-2xl font-semibold">93</div>
+            <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-100"><div class="h-1.5 rounded-full bg-[#0f766e]" style="width:93%"></div></div>
+          </div>
+          <div class="rounded-xl border border-zinc-200 bg-white p-4 shadow-sm">
+            <div class="text-[11px] uppercase tracking-wide text-zinc-400">Weakest measured</div>
+            <div class="mt-1 text-sm font-semibold">Instructional Quality</div>
+            <div class="tnum mt-1 text-2xl font-semibold">72</div>
+            <div class="mt-2 h-1.5 w-full rounded-full bg-zinc-100"><div class="h-1.5 rounded-full bg-[#2563eb]" style="width:72%"></div></div>
+          </div>
+        </div>
+
+        <div class="rounded-xl border border-zinc-200 bg-white p-5 shadow-sm">
+          <h2 class="mb-3 text-sm font-semibold">Findings</h2>
+          <div class="divide-y divide-zinc-100">
+            <div class="flex gap-3 py-3 first:pt-0 last:pb-0">
+              <span class="text-emerald-600">▲</span>
+              <div class="min-w-0">
+                <div class="text-sm font-medium">Frequent student turns, almost no dead air</div>
+                <div class="mono mt-0.5 truncate text-[11px] text-zinc-500">student_talk_ratio = 0.322 · dead_air = 0.009</div>
+              </div>
+            </div>
+            <div class="flex gap-3 py-3 first:pt-0 last:pb-0">
+              <span class="text-red-500">▼</span>
+              <div class="min-w-0">
+                <div class="text-sm font-medium">Mostly closed questioning, 0.49 s wait</div>
+                <div class="mono mt-0.5 truncate text-[11px] text-zinc-500">open_questions = 5 / 51 · wait_time_1_s = 0.49</div>
+              </div>
+            </div>
+            <div class="flex gap-3 py-3 first:pt-0 last:pb-0">
+              <span class="text-emerald-600">▲</span>
+              <div class="min-w-0">
+                <div class="text-sm font-medium">Both competing answers acknowledged</div>
+                <div class="mt-0.5 truncate text-[11px] italic text-zinc-500">19:51 — “You both talked in the same time…”</div>
+              </div>
+            </div>
+            <div class="flex gap-3 py-3 first:pt-0 last:pb-0">
+              <span class="text-zinc-400">•</span>
+              <div class="min-w-0">
+                <div class="text-sm font-medium text-zinc-600">Technical readiness not assessed</div>
+                <div class="mt-0.5 text-[11px] text-zinc-500">No media analysed. Not a zero.</div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <div class="flex items-center justify-between rounded-xl border border-zinc-200 bg-white px-5 py-3 text-xs text-zinc-500 shadow-sm">
+          <span>Analysis runs in the background; this page stays responsive.</span>
+          <button class="rounded-md border border-zinc-200 px-2.5 py-1 font-medium text-zinc-700 hover:bg-zinc-50">Download report</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+</main>
+
+<script>
+  // tab switching
+  document.querySelectorAll('.tabbtn').forEach((btn) => {
+    btn.addEventListener('click', () => {
+      document.querySelectorAll('.tabbtn').forEach((b) => b.classList.remove('active'));
+      document.querySelectorAll('.view').forEach((v) => v.classList.remove('active'));
+      btn.classList.add('active');
+      document.getElementById(btn.dataset.view).classList.add('active');
+    });
+  });
+
+  // per-minute talk strip: [teacher, students, shared] as shares of the minute
+  const minutes = [
+    [0.55,0.10,0.05],[0.50,0.22,0.08],[0.38,0.34,0.10],[0.42,0.30,0.06],[0.35,0.38,0.12],
+    [0.30,0.42,0.16],[0.44,0.26,0.10],[0.40,0.32,0.14],[0.36,0.36,0.18],[0.33,0.40,0.16],
+    [0.45,0.24,0.12],[0.39,0.33,0.15],[0.34,0.39,0.17],[0.41,0.29,0.11],[0.37,0.35,0.19],
+    [0.32,0.41,0.15],[0.43,0.27,0.13],[0.38,0.34,0.16],[0.35,0.37,0.18],[0.28,0.31,0.09]
+  ];
+  const strip = document.getElementById('strip');
+  minutes.forEach(([t, s, h], i) => {
+    const silence = Math.max(0, 1 - (t + s + h));
+    const col = document.createElement('div');
+    col.className = 'flex h-full flex-1 flex-col justify-end gap-px';
+    col.title = `minute ${i + 1}: teacher ${Math.round(t*100)}% · students ${Math.round(s*100)}% · silence ${Math.round(silence*100)}%`;
+    col.innerHTML = `
+      <div class="seg bg-zinc-100 ring-1 ring-inset ring-zinc-200" style="flex:${silence || 0.001}"></div>
+      <div class="seg bg-[#a1a1aa]" style="flex:${h}"></div>
+      <div class="seg bg-[#059669]" style="flex:${s}"></div>
+      <div class="seg bg-[#1d4ed8] rounded-t" style="flex:${t}"></div>`;
+    strip.appendChild(col);
+  });
+</script>
+</body>
+</html>

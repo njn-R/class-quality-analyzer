@@ -12,7 +12,7 @@ services:
     plan: free
     region: singapore            # closest to the sample corpus; us-east is fine too
     dockerfilePath: ./Dockerfile
-    healthCheckPath: /_stcore/health
+    healthCheckPath: /api/health
     autoDeploy: true
     envVars:
       # Kill switch. "false" means no audio ever leaves the instance.

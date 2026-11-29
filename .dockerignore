@@ -34,3 +34,5 @@ outputs/
 tests/
 analysis/
 requirements-dev.txt
+web/node_modules/
+web/dist/

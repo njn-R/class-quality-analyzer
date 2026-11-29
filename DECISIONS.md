@@ -310,3 +310,60 @@ property the whole product rests on.
 **Cost:** the closing-minutes heuristic now lands on the end of the window rather
 than the end of the lesson. That is the honest endpoint for a windowed analysis, and
 the report states the window length.
+
+---
+
+## 19. A static React dashboard, with FastAPI behind it
+
+**Decision:** build the UI in React + shadcn/ui and serve the compiled bundle from
+FastAPI, instead of extending the Streamlit page.
+
+**Why:** on the 0.1-CPU free instance, Streamlit's script-run-plus-websocket model
+was the source of the observed stall: the status box sat at 23 s for forty seconds
+while the job had already finished. A static bundle has no server-side script to
+re-run; the browser polls a small JSON endpoint, and the cost of a render is the
+reviewer's laptop rather than the instance. It also makes the report printable and
+the evidence readable without fighting Streamlit's component model.
+
+The layout follows the brief's "minimal, not cluttered": findings are one line each
+with the detail behind a disclosure, and the diagnosis is shown as composition and
+timeline rather than paragraphs.
+
+**Cost:** a Node build stage, a second server layer, and one more thing to keep in
+sync. pp.py stays runnable as the fallback, server/payload.py is covered by a
+test so the frontend contract cannot drift silently, and the Docker build runs
+
+pm ci before the Python image so the runtime never ships Node.
+
+---
+
+## 20. No video frames in the interface
+
+**Decision:** decode keyframes locally for measurement, then discard them; never
+render a frame in the dashboard or report.
+
+**Why:** a thumbnail of a child is the most sensitive artifact this system touches
+and it contributes nothing to the score. The video claim the user needs is
+"activity rate 0.41, longest freeze 22 s", not a still. Keeping frames out of the
+DOM also keeps them out of screenshots, browser caches and any recording of the
+demo.
+
+**Cost:** a reviewer cannot visually confirm the freeze. The limitation is stated in
+the report, and the numbers remain checkable against the source file.
+
+---
+
+## 21. Show the neutral 50 that an unassessed dimension contributes
+
+**Decision:** the composition bar includes a hatched segment for an unassessed
+dimension, and the legend prints "not assessed" rather than a score.
+
+**Why:** when no media is read, the rubric keeps Technical Readiness at a neutral 50
+with its full weight, because dropping the weight would silently renormalise a
+score the eval numbers were measured against. Hiding that segment would make the bar
+disagree with the total, and printing "50" would look like a measured verdict. The
+hatched block plus one caption is the only honest option: the arithmetic is visible,
+the measurement is not claimed.
+
+**Cost:** one more caption on the dashboard. Accepted; the alternative is a
+dashboard that looks simpler and lies by omission.

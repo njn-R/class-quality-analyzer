@@ -52,7 +52,7 @@ flowchart TD
     VAL -->|no| DROP["Observation dropped"]
     VAL -->|yes| REP["Report<br/>band, action, evidence"]
     DROP --> REP
-    REP --> UI["Verdict card<br/>dimension bars<br/>evidence with timestamps"]
+    REP --> UI["React dashboard<br/>composition, talk strip,<br/>one-line findings<br/>with evidence"]
 
     style RUB fill:#2E6F5E,color:#ffffff
     style FSS fill:#1f4e79,color:#ffffff
@@ -147,12 +147,54 @@ target is agreement with a human, not truth.
 
 ---
 
+## Interface
+
+React 18 + TypeScript + shadcn/ui, built by Vite and served as static files by the
+same FastAPI process that runs the pipeline. Three faces, one data contract:
+
+- **Workspace** — transcript, optional recording, window and video toggle. While a
+  job runs, the stage and elapsed time update by polling; the page never blocks on
+  the model call.
+- **Dashboard** — band and score, a composition bar showing which weighted
+  dimension produced the total, a per-minute talk strip (teacher / students /
+  shared audio / silence), and findings as one line each. The detail and the full
+  evidence sit behind a disclosure, so the scan stays quiet and the proof is one
+  click away.
+- **Report** — the same result as a single print-ready column, with a Markdown
+  download for email.
+
+Deliberate UI rules: an unassessed dimension reads "not assessed" and is hatched,
+never shown as a grey pass mark; a cap, a floor or a judge adjustment is a visible
+line with a reason, not a footnote; and no video frame is ever rendered. The
+`design/ui-mockups.html` file is the approved visual direction these components
+were built from.
+
+---
+
 ## Quick start
+
+The deployed app is a React dashboard served by FastAPI. Streamlit is kept as a
+fallback; the pipeline is the same file either way.
 
 ```bash
 python -m venv .venv && .venv\Scripts\activate     # Windows
 pip install -r requirements.txt
 copy .env.example .env                              # keys optional
+cd web && npm install && npm run build && cd ..
+python -m uvicorn server.main:app --port 8000       # http://127.0.0.1:8000
+```
+
+For frontend development, run the API and Vite side by side; Vite proxies `/api`
+to port 8000:
+
+```bash
+python -m uvicorn server.main:app --reload --port 8000
+cd web && npm run dev                               # http://127.0.0.1:5173
+```
+
+Streamlit fallback:
+
+```bash
 streamlit run app.py
 ```
 
@@ -160,7 +202,7 @@ Tests, and a re-run of the evaluation without needing the corpus:
 
 ```bash
 pip install -r requirements-dev.txt
-python -m pytest                                   # 87 tests
+python -m pytest                                   # 108 tests
 python -m src.evaluate --features eval/features     # writes eval/REPORT.md
 ```
 
@@ -171,11 +213,12 @@ because video is keyframe-only):
 python -m src.cache --corpus "class recordings_" --out eval/features
 ```
 
-Docker, which is how it is deployed:
+Docker, which is how it is deployed (two-stage: Node builds `web/dist`, Python
+serves it):
 
 ```bash
 docker build -t class-quality .
-docker run -p 8501:8501 --env-file .env class-quality
+docker run -p 8000:8000 --env-file .env class-quality
 ```
 
 ---
@@ -192,18 +235,20 @@ evidence.
 | Runtime | Docker (`./Dockerfile`) — the native runtime has no ffmpeg |
 | Plan | `free` — 0.1 CPU / 512 MB |
 | Region | Singapore |
-| Health check | `/_stcore/health` |
+| Health check | `/api/health` |
 | Secrets | `OPENCODE_API_KEY`, `ELEVENLABS_API_KEY` — set in the dashboard, never in git |
 
 Two operational notes:
 
 - **The free tier sleeps after 15 minutes idle** and takes about a minute to wake.
-  `.github/workflows/keepalive.yml` pings `/_stcore/health` every 10 minutes so a
+  `.github/workflows/keepalive.yml` pings `/api/health` every 10 minutes so a
   reviewer never meets a cold start. That consumes most of the 750 monthly free
   instance hours, so run exactly one free service.
 - **0.1 CPU is the real constraint.** It is why video analysis samples keyframes
-  instead of frames, why the transcript path is the one to demo, and why the job
-  runner polls from a Streamlit fragment rather than re-running the whole page.
+  instead of frames, why the transcript path is the one to demo, and why the UI is a
+  static bundle polling a JSON endpoint. Serving flat files is cheaper than
+  Streamlit's websocket script loop, which is where the observed 75-second stall
+  came from.
 
 ---
 
@@ -231,7 +276,10 @@ before the first upload, and it is prospective only.
 ## Repository layout
 
 ```
-app.py                 Streamlit only — no business logic
+app.py                 Streamlit fallback — render only, no business logic
+server/main.py         FastAPI: upload, poll, report, static bundle
+server/payload.py      the JSON contract the dashboard reads
+web/                   React + shadcn/ui (Vite, TypeScript, Tailwind)
 src/models.py          the data contract: evidence, scores, report
 src/config.py          environment settings, ASR kill switch
 src/ingest.py          ffprobe, windowed audio, keyframes, upload guard
@@ -242,13 +290,14 @@ src/rubric.py          anchors, thresholds, cap and floor rules
 src/judge.py           evidence pack, prompt, schema validation, drops
 src/report.py          assembly, template fallback, markdown
 src/service.py         one upload in, one report out
+src/timeline.py        per-minute talk strip for the dashboard
 src/jobs.py            background thread + poll
 src/cache.py           build the eval fixtures
 src/evaluate.py        confusion matrix and error analysis
 eval/features/         12 cached feature sets (no text, no names)
 eval/REPORT.md         the measured results
 prompts/judge_v1.md    versioned prompt
-tests/                 87 tests
+tests/                 108 tests
 ```
 
 ## Documentation

@@ -2,7 +2,7 @@
 #
 # Render's free plan spins a service down after 15 minutes without a request, and
 # the next request pays a ~60 s cold start. That is unacceptable during an
-# assessment window, so this pings the Streamlit health endpoint every 10 minutes.
+# assessment window, so this pings the API health endpoint every 10 minutes.
 #
 # Trade-off, stated rather than hidden: the free plan allows 750 instance hours a
 # month, which is roughly one always-on service. Running this keeps the service at
@@ -22,7 +22,7 @@ jobs:
     steps:
       - name: Ping the health endpoint
         run: |
-          url="https://class-quality-analyzer.onrender.com/_stcore/health"
+          url="https://class-quality-analyzer.onrender.com/api/health"
           for attempt in 1 2 3; do
             if curl -fsS --max-time 90 "$url"; then
               echo "alive on attempt $attempt"

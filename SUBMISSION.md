@@ -36,17 +36,22 @@
 
 ## Demo script (90 seconds)
 
-1. Open the URL. First load may take ~60 s on the free tier — the app says so.
-2. Upload `B472 intermediate -transcript-1.1.vtt`. It analyses in under a second
-   with no network call: band, five dimension scores, findings with timestamps.
-3. Point at the evidence panel: each observation carries either `metric = value` or
-   `mm:ss — "quote"`. Nothing else can reach the page.
-4. Upload the matching `.mp4` too, and re-run. Technical Readiness becomes assessed
-   instead of "not analysed", and the report gains luma / freeze / activity findings.
-5. If a key is configured, the same run produces prose written by
+1. Open the URL. If the free instance is asleep the first load may take ~60 s; the
+   keep-alive workflow normally prevents that.
+2. Upload `B472 intermediate -transcript-1.1.vtt`. Scoring takes 1–2 s with no
+   network call; the workspace shows the stages while a background job runs.
+3. The dashboard gives the band and score, then the composition bar: which weighted
+   dimension produced the total. The talk strip shows teacher, students, shared audio
+   and silence minute by minute.
+4. Point at a finding: one line, with `metric = value` or `mm:ss — "quote"` behind a
+   disclosure. Nothing else can reach the page.
+5. Upload the matching `.mp4` too, and re-run. Technical Readiness becomes assessed
+   instead of hatched "not assessed", and the report gains luma / freeze / activity
+   findings.
+6. If a key is configured, the same run produces prose written by
    `deepseek-v4.1-flash`. Disconnect the key and the app still produces a complete,
    evidence-anchored report — that is the fallback ladder working.
-6. Download the Markdown report.
+7. Open **Report** for the print-ready version, or download the Markdown.
 
 The strongest thing to demonstrate is the negative case: a recording whose transcript
 is broken (`good/B435`) produces "we cannot demonstrate a problem" rather than a
@@ -62,9 +67,9 @@ confident, wrong "Poor".
 | Public repo | this repository |
 | AI interaction history | `prompts/`, `DECISIONS.md`, `PLAN.md`, and the commit history |
 | 300-word note | above |
-| Test suite | `tests/` — 87 tests, no network |
+| Test suite | `tests/` — 108 tests, no network |
 | Evaluation | `eval/REPORT.md`, reproducible from `eval/features/` |
-| Privacy statement | `README.md` and the app's own expander |
+| Privacy statement | `README.md` and the workspace's own panel |
 
 ## What is deliberately not claimed
 
