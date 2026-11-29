@@ -220,8 +220,9 @@ def system_prompt() -> str:
         "computed score. If non-zero, adjustment_reason must name a concrete "
         "transcript-level cause the features cannot see.\n"
         "4. Prefer four sharp observations to eight vague ones. Name the moment.\n"
-        "5. If a dimension has assessed=false, say so and draw no conclusion about it. "
-        "Null is not zero: it means this input could not measure it.\n"
+        "5. If a dimension has assessed=false, mention it once in limitations and do "
+        "not create an observation about it. Null is not zero: it means this input "
+        "could not measure it.\n"
         "6. If transcript_confidence is low, state what cannot be concluded.\n"
         "7. Be specific about strengths, not only weaknesses.\n"
         "8. Do not infer identity, age, gender, ethnicity, disability or emotional state, "
@@ -466,7 +467,11 @@ def limitations_for(features: FeatureSet) -> list[str]:
         )
     for gate in features.quality.gates:
         notes.append(f"Input gate fired: {gate}.")
-    if features.video is None:
+    if features.video is None and features.audio is None:
+        # Saying "technical findings cover audio only" when no audio was read is a
+        # small lie that a reviewer would catch. Say exactly what was missing.
+        notes.append("No media was analysed, so sound and picture were not assessed.")
+    elif features.video is None:
         notes.append(
             "No usable video track was analysed; technical findings cover audio only."
         )

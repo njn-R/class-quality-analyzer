@@ -12,6 +12,7 @@ from pydantic import ValidationError
 
 from src.judge import limitations_for, parse_output
 from src.models import (
+    AudioFeatures,
     Band,
     Confidence,
     Dimension,
@@ -194,8 +195,15 @@ def test_degraded_transcript_shows_up_as_a_limitation() -> None:
     assert any("unreliable" in line for line in limitations_for(fs))
 
 
-def test_missing_video_is_stated_rather_than_guessed() -> None:
-    assert any("No usable video" in line for line in limitations_for(feature_set()))
+def test_missing_media_is_stated_rather_than_guessed() -> None:
+    # No video and no audio: the report must not claim it reviewed the sound.
+    assert any("No media was analysed" in line for line in limitations_for(feature_set()))
+
+
+def test_missing_video_only_mentions_the_audio_it_did_read() -> None:
+    audio = AudioFeatures(mean_rms_dbfs=-28.0, noise_floor_dbfs=-62.0, snr_db=30.0)
+    fs = feature_set(audio=audio)
+    assert any("cover audio only" in line for line in limitations_for(fs))
 
 
 def test_keyframe_sampling_is_disclosed_when_video_exists() -> None:

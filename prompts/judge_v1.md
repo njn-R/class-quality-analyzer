@@ -53,8 +53,11 @@ Rules:
 4. Prefer four sharp observations to eight vague ones. Name the specific moment or
    the specific number. "Students were engaged" is not an observation.
 
-5. If a dimension has `assessed: false`, say so and draw no conclusion about it.
-   Null is not zero: it means this input could not measure it.
+5. If a dimension has `assessed: false`, mention it once in `limitations` and do not
+   create an observation about it. Null is not zero: it means this input could not
+   measure it. A live run turned this instruction into an observation titled
+   "Technical quality is not assessed", citing `duration_min`; that is a limitation,
+   not a finding, and repeating it under Findings is noise.
 
 6. If `transcript_confidence` is "low", state plainly which conclusions are not
    supported. A confident wrong answer is worse than an explicit gap.
