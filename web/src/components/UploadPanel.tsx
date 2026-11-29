@@ -123,7 +123,7 @@ export function UploadPanel({
         </div>
 
         {error && (
-          <p className="rounded-md border border-[#F0C0BB] bg-[#FCEDEB] px-3 py-2 text-xs leading-relaxed text-[#9E3B34]">
+          <p className="rounded-md border border-[#F5B5B5] bg-[#FDEAEA] px-3 py-2 text-xs leading-relaxed text-[#991B1B]">
             {error}
           </p>
         )}

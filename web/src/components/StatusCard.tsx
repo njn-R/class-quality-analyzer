@@ -10,7 +10,7 @@ export function StatusCard({ job }: { job: JobStatus | null }) {
           <span className="tnum text-sm text-zinc-500">{Math.round(job?.elapsed_s ?? 0)}s</span>
         </div>
         <div className="mt-3 h-1.5 overflow-hidden rounded-full bg-zinc-100">
-          <div className="indeterminate h-full w-1/3 rounded-full bg-[#2FBF9B]" />
+          <div className="indeterminate h-full w-1/3 rounded-full bg-[#ADEBB3]" />
         </div>
         <p className="mt-4 text-xs leading-relaxed text-zinc-500">
           About 1–2 minutes without video.

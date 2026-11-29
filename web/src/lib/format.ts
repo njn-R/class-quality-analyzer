@@ -5,37 +5,37 @@ export const BAND_STYLE: Record<
   { chip: string; solid: string; text: string; border: string }
 > = {
   excellent: {
-    chip: "border-[#A9E5D1] bg-[#E9F8F2] text-[#0B7F68]",
-    solid: "bg-[#17A67C]",
-    text: "text-[#0B7F68]",
-    border: "border-[#A9E5D1]",
+    chip: "border-[#8EDB99] bg-[#ADEBB3] text-[#14532D]",
+    solid: "bg-[#ADEBB3]",
+    text: "text-[#14532D]",
+    border: "border-[#8EDB99]",
   },
   good: {
-    chip: "border-[#A9DCD8] bg-[#EAF6F5] text-[#176B6A]",
-    solid: "bg-[#2C8C88]",
-    text: "text-[#176B6A]",
-    border: "border-[#A9DCD8]",
+    chip: "border-[#C3D2FA] bg-[#EDF2FF] text-[#1E3A8A]",
+    solid: "bg-[#1E40AF]",
+    text: "text-[#1E3A8A]",
+    border: "border-[#C3D2FA]",
   },
   average: {
-    chip: "border-[#EBD3A6] bg-[#FBF4E6] text-[#8A5A14]",
-    solid: "bg-[#C98A2E]",
-    text: "text-[#8A5A14]",
-    border: "border-[#EBD3A6]",
+    chip: "border-[#F5CBA7] bg-[#FDF1E5] text-[#9A3412]",
+    solid: "bg-[#C2410C]",
+    text: "text-[#9A3412]",
+    border: "border-[#F5CBA7]",
   },
   poor: {
-    chip: "border-[#F0C0BB] bg-[#FCEDEB] text-[#9E3B34]",
-    solid: "bg-[#D0584F]",
-    text: "text-[#9E3B34]",
-    border: "border-[#F0C0BB]",
+    chip: "border-[#F5B5B5] bg-[#FDEAEA] text-[#991B1B]",
+    solid: "bg-[#B91C1C]",
+    text: "text-[#991B1B]",
+    border: "border-[#F5B5B5]",
   },
 };
 
 export const DIMENSION_COLOUR: Record<DimensionKey, string> = {
-  participation: "#2FBF9B",
-  instruction: "#0E7490",
-  rapport: "#D9776A",
-  delivery: "#C98A2E",
-  technical: "#64748B",
+  participation: "#ADEBB3",
+  instruction: "#1E40AF",
+  rapport: "#BE185D",
+  delivery: "#C2410C",
+  technical: "#374151",
 };
 
 export const DIMENSION_SHORT: Record<DimensionKey, string> = {

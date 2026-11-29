@@ -128,14 +128,14 @@ export default function App() {
               className={cn(
                 "hidden font-normal sm:inline-flex",
                 config?.asr_available
-                  ? "border-[#F0C0BB] bg-[#FCEDEB] text-[#9E3B34]"
-                  : "border-[#A9E5D1] bg-[#E9F8F2] text-[#0B7F68]",
+                  ? "border-[#F5B5B5] bg-[#FDEAEA] text-[#991B1B]"
+                  : "border-[#8EDB99] bg-[#ADEBB3] text-[#14532D]",
               )}
             >
               <span
                 className={cn(
                   "mr-1.5 h-1.5 w-1.5 rounded-full",
-                  config?.asr_available ? "bg-[#D0584F]" : "bg-[#17A67C]",
+                  config?.asr_available ? "bg-[#B91C1C]" : "bg-[#14532D]",
                 )}
               />
               {config?.asr_available
