@@ -10,8 +10,8 @@ import { DIMENSION_TITLE, formatClock, formatValue } from "@/lib/format";
 import { cn } from "@/lib/utils";
 
 const MARK = {
-  strength: { glyph: "▲", colour: "text-emerald-600" },
-  weakness: { glyph: "▼", colour: "text-red-500" },
+  strength: { glyph: "▲", colour: "text-[#0B7F68]" },
+  weakness: { glyph: "▼", colour: "text-[#C0453C]" },
   neutral: { glyph: "•", colour: "text-zinc-400" },
 } as const;
 

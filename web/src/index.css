@@ -27,7 +27,8 @@
   }
 
   body {
-    @apply bg-zinc-50 text-foreground antialiased;
+    @apply text-foreground antialiased;
+    background-color: #f7faf9;
   }
 }
 
@@ -40,10 +41,10 @@
   .hatched {
     background-image: repeating-linear-gradient(
       135deg,
-      #e4e4e7 0,
-      #e4e4e7 3px,
-      #f4f4f5 3px,
-      #f4f4f5 6px
+      #e2e8f0 0,
+      #e2e8f0 3px,
+      #f1f5f9 3px,
+      #f1f5f9 6px
     );
   }
 

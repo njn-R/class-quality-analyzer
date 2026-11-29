@@ -1,23 +1,15 @@
 import { BadgeCheck, Gauge, Quote } from "lucide-react";
 
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
-import type { AppConfig, DimensionKey } from "@/lib/api";
-import { BAND_STYLE, DIMENSION_COLOUR, DIMENSION_SHORT } from "@/lib/format";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
+import type { AppConfig } from "@/lib/api";
+import { BAND_STYLE } from "@/lib/format";
 
 const BANDS: { key: "excellent" | "good" | "average" | "poor"; low: string }[] = [
   { key: "excellent", low: "80+" },
   { key: "good", low: "65+" },
   { key: "average", low: "50+" },
   { key: "poor", low: "below 50" },
-];
-
-const WEIGHTS: { key: DimensionKey; weight: number }[] = [
-  { key: "participation", weight: 28 },
-  { key: "instruction", weight: 24 },
-  { key: "technical", weight: 20 },
-  { key: "rapport", weight: 16 },
-  { key: "delivery", weight: 12 },
 ];
 
 const POINTS = [
@@ -58,28 +50,10 @@ export function HowItWorks({ config }: { config: AppConfig | null }) {
             ))}
           </div>
 
-          <div>
-            <p className="mb-2 text-[11px] font-medium uppercase tracking-wide text-zinc-400">
-              Dimensions
-            </p>
-            <div className="space-y-2">
-              {WEIGHTS.map((item) => (
-                <div key={item.key} className="flex items-center gap-3 text-xs">
-                  <span className="w-28 text-zinc-600">{DIMENSION_SHORT[item.key]}</span>
-                  <span className="h-1.5 flex-1 rounded-full bg-zinc-100">
-                    <span
-                      className="block h-1.5 rounded-full"
-                      style={{
-                        width: `${(item.weight / 28) * 100}%`,
-                        background: DIMENSION_COLOUR[item.key],
-                      }}
-                    />
-                  </span>
-                  <span className="tnum w-6 text-right text-zinc-500">{item.weight}</span>
-                </div>
-              ))}
-            </div>
-          </div>
+          <p className="text-[11px] leading-relaxed text-zinc-400">
+            Weighted: participation 28 · instruction 24 · technical 20 · rapport 16 ·
+            delivery 12.
+          </p>
 
           <div className="flex flex-wrap gap-1.5">
             {BANDS.map((band) => (
@@ -114,7 +88,7 @@ export function PrivacyCard({ config }: { config: AppConfig | null }) {
           {rows.map(([label, value]) => (
             <div key={label} className="flex justify-between gap-4">
               <dt className="text-zinc-600">{label}</dt>
-              <dd className={value.includes("ON") ? "text-red-600" : "text-zinc-400"}>{value}</dd>
+              <dd className={value.includes("ON") ? "text-[#9E3B34]" : "text-zinc-400"}>{value}</dd>
             </div>
           ))}
         </dl>

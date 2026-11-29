@@ -5,37 +5,37 @@ export const BAND_STYLE: Record<
   { chip: string; solid: string; text: string; border: string }
 > = {
   excellent: {
-    chip: "border-emerald-200 bg-emerald-50 text-emerald-700",
-    solid: "bg-emerald-600",
-    text: "text-emerald-700",
-    border: "border-emerald-200",
+    chip: "border-[#A9E5D1] bg-[#E9F8F2] text-[#0B7F68]",
+    solid: "bg-[#17A67C]",
+    text: "text-[#0B7F68]",
+    border: "border-[#A9E5D1]",
   },
   good: {
-    chip: "border-teal-200 bg-teal-50 text-teal-700",
-    solid: "bg-teal-600",
-    text: "text-teal-700",
-    border: "border-teal-200",
+    chip: "border-[#A9DCD8] bg-[#EAF6F5] text-[#176B6A]",
+    solid: "bg-[#2C8C88]",
+    text: "text-[#176B6A]",
+    border: "border-[#A9DCD8]",
   },
   average: {
-    chip: "border-amber-200 bg-amber-50 text-amber-800",
-    solid: "bg-amber-500",
-    text: "text-amber-700",
-    border: "border-amber-200",
+    chip: "border-[#EBD3A6] bg-[#FBF4E6] text-[#8A5A14]",
+    solid: "bg-[#C98A2E]",
+    text: "text-[#8A5A14]",
+    border: "border-[#EBD3A6]",
   },
   poor: {
-    chip: "border-red-200 bg-red-50 text-red-700",
-    solid: "bg-red-600",
-    text: "text-red-700",
-    border: "border-red-200",
+    chip: "border-[#F0C0BB] bg-[#FCEDEB] text-[#9E3B34]",
+    solid: "bg-[#D0584F]",
+    text: "text-[#9E3B34]",
+    border: "border-[#F0C0BB]",
   },
 };
 
 export const DIMENSION_COLOUR: Record<DimensionKey, string> = {
-  participation: "#0f766e",
-  instruction: "#2563eb",
-  rapport: "#7c3aed",
-  delivery: "#d97706",
-  technical: "#52525b",
+  participation: "#2FBF9B",
+  instruction: "#0E7490",
+  rapport: "#D9776A",
+  delivery: "#C98A2E",
+  technical: "#64748B",
 };
 
 export const DIMENSION_SHORT: Record<DimensionKey, string> = {

@@ -3,10 +3,10 @@ import type { TimelineRow } from "@/lib/api";
 import { formatClock } from "@/lib/format";
 
 const SEGMENTS = [
-  { key: "teacher", label: "teacher", colour: "#1d4ed8" },
-  { key: "students", label: "students", colour: "#059669" },
-  { key: "shared", label: "shared audio", colour: "#a1a1aa" },
-  { key: "unattributed", label: "unattributed", colour: "#d4d4d8" },
+  { key: "teacher", label: "teacher", colour: "#0E7490" },
+  { key: "students", label: "students", colour: "#2FBF9B" },
+  { key: "shared", label: "shared audio", colour: "#94A3B8" },
+  { key: "unattributed", label: "unattributed", colour: "#CBD5E1" },
 ] as const;
 
 export function TalkTimeline({
@@ -37,11 +37,11 @@ export function TalkTimeline({
                 row.students,
               )} · shared ${pct(row.shared)} · silence ${pct(row.silence)}`}
             >
-              <Segment share={row.teacher} colour="#1d4ed8" rounded />
-              <Segment share={row.students} colour="#059669" />
-              <Segment share={row.shared} colour="#a1a1aa" />
-              {showsUnattributed && <Segment share={row.unattributed} colour="#d4d4d8" />}
-              <Segment share={row.silence} colour="#f4f4f5" />
+              <Segment share={row.teacher} colour="#0E7490" rounded />
+              <Segment share={row.students} colour="#2FBF9B" />
+              <Segment share={row.shared} colour="#94A3B8" />
+              {showsUnattributed && <Segment share={row.unattributed} colour="#CBD5E1" />}
+              <Segment share={row.silence} colour="#F1F5F9" />
             </div>
           ))}
         </div>
@@ -60,7 +60,7 @@ export function TalkTimeline({
             </span>
           ))}
           <span className="flex items-center gap-1.5">
-            <span className="h-2 w-2 rounded-sm bg-zinc-100 ring-1 ring-inset ring-zinc-200" />
+            <span className="h-2 w-2 rounded-sm bg-[#F1F5F9] ring-1 ring-inset ring-zinc-200" />
             silence
           </span>
         </div>

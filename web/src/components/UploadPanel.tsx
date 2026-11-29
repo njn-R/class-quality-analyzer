@@ -123,7 +123,7 @@ export function UploadPanel({
         </div>
 
         {error && (
-          <p className="rounded-md border border-red-200 bg-red-50 px-3 py-2 text-xs leading-relaxed text-red-700">
+          <p className="rounded-md border border-[#F0C0BB] bg-[#FCEDEB] px-3 py-2 text-xs leading-relaxed text-[#9E3B34]">
             {error}
           </p>
         )}
@@ -136,9 +136,6 @@ export function UploadPanel({
           {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Upload className="h-4 w-4" />}
           {busy ? "Analysing" : "Analyse"}
         </Button>
-        <p className="text-center text-[11px] text-zinc-400">
-          Scoring 1–2 s · model 15–60 s
-        </p>
       </CardContent>
     </Card>
   );

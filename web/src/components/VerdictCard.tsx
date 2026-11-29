@@ -109,14 +109,14 @@ function Constraint({
   reason: string | null;
 }) {
   const border = {
-    red: "border-red-400",
-    amber: "border-amber-400",
-    violet: "border-violet-300",
+    red: "border-[#D0584F]",
+    amber: "border-[#C98A2E]",
+    violet: "border-[#B08AA8]",
   }[tone];
   const text = {
-    red: "text-red-700",
-    amber: "text-amber-800",
-    violet: "text-violet-700",
+    red: "text-[#9E3B34]",
+    amber: "text-[#8A5A14]",
+    violet: "text-[#7A5470]",
   }[tone];
 
   return (
