@@ -60,6 +60,135 @@
       transform: translateX(320%);
     }
   }
+
+  /* Analysis in progress: soft, pastel, and alive without shouting. */
+  .analyse-sweep {
+    background: linear-gradient(90deg, #adebb3, #a9e7f5, #dcc9f2, #ffd9b8, #f7c4d4, #adebb3);
+    background-size: 300% 100%;
+    animation: sweep 6s linear infinite;
+  }
+
+  @keyframes sweep {
+    0% {
+      background-position: 0% 50%;
+    }
+    100% {
+      background-position: 300% 50%;
+    }
+  }
+
+  .analyse-ring {
+    background: conic-gradient(
+      from 0deg,
+      #adebb3,
+      #a9e7f5,
+      #dcc9f2,
+      #ffd9b8,
+      #f7c4d4,
+      #adebb3
+    );
+    animation: slow-spin 7s linear infinite;
+  }
+
+  @keyframes slow-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .analyse-orb {
+    animation: breathe 3.6s ease-in-out infinite;
+  }
+
+  @keyframes breathe {
+    0%,
+    100% {
+      transform: scale(1);
+    }
+    50% {
+      transform: scale(1.07);
+    }
+  }
+
+  .analyse-spark {
+    animation: spark 2.4s ease-in-out infinite;
+  }
+
+  @keyframes spark {
+    0%,
+    100% {
+      opacity: 0.25;
+      transform: translateY(0) scale(0.8);
+    }
+    50% {
+      opacity: 1;
+      transform: translateY(-5px) scale(1);
+    }
+  }
+
+  .analyse-line {
+    animation: line-in 0.55s ease-out;
+  }
+
+  @keyframes line-in {
+    from {
+      opacity: 0;
+      transform: translateY(6px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  .bar-stripes {
+    background-image: linear-gradient(
+      90deg,
+      rgb(255 255 255 / 0.5) 25%,
+      transparent 25%,
+      transparent 50%,
+      rgb(255 255 255 / 0.5) 50%,
+      rgb(255 255 255 / 0.5) 75%,
+      transparent 75%
+    );
+    background-size: 20px 20px;
+    animation: stripes 0.9s linear infinite;
+  }
+
+  @keyframes stripes {
+    to {
+      background-position: 20px 0;
+    }
+  }
+
+  .analyse-dot {
+    animation: dot-bounce 1.2s ease-in-out infinite;
+  }
+
+  @keyframes dot-bounce {
+    0%,
+    100% {
+      transform: translateY(0);
+      opacity: 0.5;
+    }
+    50% {
+      transform: translateY(-3px);
+      opacity: 1;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .analyse-sweep,
+    .analyse-ring,
+    .analyse-orb,
+    .analyse-spark,
+    .analyse-line,
+    .bar-stripes,
+    .analyse-dot,
+    .indeterminate {
+      animation: none;
+    }
+  }
 }
 
 @media print {

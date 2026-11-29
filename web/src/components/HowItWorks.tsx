@@ -1,15 +1,27 @@
 import { BadgeCheck, Gauge, Quote } from "lucide-react";
 
-import { Badge } from "@/components/ui/badge";
 import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
-import type { AppConfig } from "@/lib/api";
-import { BAND_STYLE } from "@/lib/format";
+import type { AppConfig, DimensionKey } from "@/lib/api";
+import {
+  BAND_TINT,
+  DIMENSION_COLOUR,
+  DIMENSION_SHORT,
+  DIMENSION_TEXT,
+} from "@/lib/format";
 
 const BANDS: { key: "excellent" | "good" | "average" | "poor"; low: string }[] = [
   { key: "excellent", low: "80+" },
   { key: "good", low: "65+" },
   { key: "average", low: "50+" },
   { key: "poor", low: "below 50" },
+];
+
+const WEIGHTS: { key: DimensionKey; weight: number }[] = [
+  { key: "participation", weight: 28 },
+  { key: "instruction", weight: 24 },
+  { key: "technical", weight: 20 },
+  { key: "rapport", weight: 16 },
+  { key: "delivery", weight: 12 },
 ];
 
 const POINTS = [
@@ -50,17 +62,54 @@ export function HowItWorks({ config }: { config: AppConfig | null }) {
             ))}
           </div>
 
-          <p className="text-[11px] leading-relaxed text-zinc-400">
-            Weighted: participation 28 · instruction 24 · technical 20 · rapport 16 ·
-            delivery 12.
-          </p>
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">
+              Weighted
+            </p>
+            <div className="mt-1.5 flex flex-wrap gap-1.5">
+              {WEIGHTS.map(({ key, weight }) => (
+                <span
+                  key={key}
+                  className="inline-flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[11px] font-medium"
+                  style={{
+                    background: DIMENSION_COLOUR[key],
+                    color: DIMENSION_TEXT[key],
+                  }}
+                >
+                  <span
+                    className="h-1.5 w-1.5 rounded-full opacity-60"
+                    style={{ background: DIMENSION_TEXT[key] }}
+                  />
+                  {DIMENSION_SHORT[key]}
+                  <span className="tnum font-semibold">{weight}</span>
+                </span>
+              ))}
+            </div>
+          </div>
 
-          <div className="flex flex-wrap gap-1.5">
-            {BANDS.map((band) => (
-              <Badge key={band.key} className={BAND_STYLE[band.key].chip}>
-                {band.key[0].toUpperCase() + band.key.slice(1)} · {band.low}
-              </Badge>
-            ))}
+          <div>
+            <p className="text-[11px] font-medium uppercase tracking-wide text-zinc-400">
+              Bands
+            </p>
+            <div className="mt-1.5 grid grid-cols-4 overflow-hidden rounded-lg">
+              {[...BANDS].reverse().map((band) => {
+                const tint = BAND_TINT[band.key];
+                return (
+                  <div
+                    key={band.key}
+                    className="px-1.5 py-1.5 text-center"
+                    style={{ background: tint.background, color: tint.text }}
+                  >
+                    <span className="block text-[10px] font-semibold uppercase tracking-wide opacity-60">
+                      {band.low}
+                    </span>
+                    <span className="block text-[11px] font-medium">
+                      {band.key[0].toUpperCase() + band.key.slice(1)}
+                    </span>
+                  </div>
+                );
+              })}
+            </div>
           </div>
         </CardContent>
       </Card>

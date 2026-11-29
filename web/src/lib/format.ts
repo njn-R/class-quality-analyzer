@@ -38,6 +38,21 @@ export const DIMENSION_COLOUR: Record<DimensionKey, string> = {
   technical: "#C9D2DE",
 };
 
+export const DIMENSION_TEXT: Record<DimensionKey, string> = {
+  participation: "#14532D",
+  instruction: "#0F4C5C",
+  rapport: "#5B3A82",
+  delivery: "#7A4520",
+  technical: "#3F4A5A",
+};
+
+export const BAND_TINT: Record<Band, { background: string; text: string }> = {
+  excellent: { background: "#ADEBB3", text: "#14532D" },
+  good: { background: "#A9E7F5", text: "#0F4C5C" },
+  average: { background: "#FBEAA5", text: "#6B4E0E" },
+  poor: { background: "#F7C4D4", text: "#8B1E3F" },
+};
+
 export const DIMENSION_SHORT: Record<DimensionKey, string> = {
   participation: "Participation",
   instruction: "Instruction",

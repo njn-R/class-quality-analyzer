@@ -1,9 +1,9 @@
 import { useEffect, useState, type ReactNode } from "react";
 
+import { AnalysisProgress } from "@/components/AnalysisProgress";
 import { Dashboard } from "@/components/Dashboard";
 import { HowItWorks } from "@/components/HowItWorks";
 import { ReportView } from "@/components/ReportView";
-import { StatusCard } from "@/components/StatusCard";
 import { UploadPanel, type UploadInput } from "@/components/UploadPanel";
 import { Badge } from "@/components/ui/badge";
 import type { AppConfig, JobStatus, ResultPayload } from "@/lib/api";
@@ -19,6 +19,8 @@ export default function App() {
   const [job, setJob] = useState<JobStatus | null>(null);
   const [result, setResult] = useState<ResultPayload | null>(null);
   const [error, setError] = useState<string | null>(null);
+  const [pending, setPending] = useState(false);
+  const [startedAt, setStartedAt] = useState<number | null>(null);
 
   useEffect(() => {
     getConfig()
@@ -44,6 +46,7 @@ export default function App() {
           setResult(payload);
           setJob(null);
           setJobId(null);
+          setStartedAt(null);
           setView("workspace");
           return;
         }
@@ -51,6 +54,7 @@ export default function App() {
           setError(status.error ?? "Analysis failed.");
           setJob(null);
           setJobId(null);
+          setStartedAt(null);
           return;
         }
         timer = window.setTimeout(tick, 1500);
@@ -59,6 +63,7 @@ export default function App() {
         setError(caught instanceof Error ? caught.message : "Could not reach the analyser.");
         setJob(null);
         setJobId(null);
+        setStartedAt(null);
       }
     };
 
@@ -73,12 +78,17 @@ export default function App() {
     setError(null);
     setResult(null);
     setView("workspace");
+    setPending(true);
+    setStartedAt(Date.now());
     try {
       const status = await createAnalysis(input);
       setJob(status);
       setJobId(status.id);
     } catch (caught) {
       setError(caught instanceof Error ? caught.message : "Upload failed.");
+      setStartedAt(null);
+    } finally {
+      setPending(false);
     }
   }
 
@@ -94,6 +104,7 @@ export default function App() {
   }
 
   const running = Boolean(jobId);
+  const busy = running || pending;
 
   return (
     <div className="min-h-screen">
@@ -172,13 +183,17 @@ export default function App() {
             <div>
               <UploadPanel
                 config={config}
-                busy={running}
+                busy={busy}
                 error={error}
                 onAnalyse={start}
               />
             </div>
             <div className="space-y-5">
-              {running ? <StatusCard job={job} /> : <HowItWorks config={config} />}
+              {busy ? (
+                <AnalysisProgress job={job} pending={pending} startedAt={startedAt} />
+              ) : (
+                <HowItWorks config={config} />
+              )}
             </div>
           </div>
         )}
