@@ -328,7 +328,8 @@ def poll_job() -> None:
         st.write(f"Working on `{job.label}` — {job.elapsed_s:.0f}s elapsed.")
         st.caption(
             "Analysis runs in the background so the page stays responsive. "
-            "A 45-minute recording takes roughly 20-40 seconds."
+            "Parsing and scoring take a second or two; the language model usually "
+            "adds 15-60 seconds, and a recording with video takes longer."
         )
         status.update(label=f"{job.stage}…")
 
